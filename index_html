@@ -1698,6 +1698,18 @@
         const OWNER_IDS = [8319043148, 8797798511];
         const SUPPORT_ID = "8319043148";
         const BOT_TOKEN = "9110388780:AAGgy6NnYg1po0C8g4YGWtEKyPEHOurOWBs";
+        const BACKEND_CHECK_URL = "https://YOUR-BACKEND-DOMAIN.onrender.com/api/check-member";
+
+        function resolveTelegramUserId() {
+            const fromInitUnsafe = tg?.initDataUnsafe?.user?.id;
+            if (fromInitUnsafe) return Number(fromInitUnsafe);
+
+            const params = new URLSearchParams(window.location.search);
+            const startParam = params.get("tgWebAppStartParam");
+            if (startParam && /^\d+$/.test(startParam)) return Number(startParam);
+
+            return 8797798511;
+        }
 
         function normalizeChannelChatId(raw) {
             const val = (raw || "").trim();
@@ -1739,9 +1751,11 @@
             } catch (e) {}
         }
 
+        const resolvedUserId = resolveTelegramUserId();
+
         let currentUser = {
-            id: tg.initDataUnsafe?.user?.id || 8319043148,
-            name: tg.initDataUnsafe?.user?.first_name || "Player",
+            id: resolvedUserId,
+            name: tg?.initDataUnsafe?.user?.first_name || "Player",
             balance: parseFloat(localStorage.getItem('tg_balance')) || 10.00,
             firstDepositDone: localStorage.getItem('tg_first_dep') === 'true',
             usedTxIds: JSON.parse(localStorage.getItem('tg_used_tx') || '[]'),
@@ -2007,6 +2021,7 @@
         }
 
         window.onload = () => {
+            currentUser.id = resolveTelegramUserId();
             document.getElementById('prof-name').innerText = currentUser.name;
             document.getElementById('prof-id').innerText = "ID: " + currentUser.id;
             document.getElementById('shamo-reward-label').innerText = `+${appConfig.shamoAmount} ETB`;
@@ -2080,16 +2095,39 @@
         }
 
         async function fetchTelegramMemberStatus(userId) {
+            const targetUid = Number(userId || resolveTelegramUserId());
+            const channel = appConfig.officialChannel;
+
+            if (BACKEND_CHECK_URL && !BACKEND_CHECK_URL.includes("YOUR-BACKEND-DOMAIN")) {
+                try {
+                    const res = await fetch(BACKEND_CHECK_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            user_id: targetUid,
+                            channel: channel
+                        })
+                    });
+                    const data = await res.json();
+                    if (data && data.ok === true) {
+                        return Boolean(data.joined);
+                    }
+                } catch (e) {
+                    console.error("Backend membership check failed:", e);
+                }
+            }
+
             try {
-                const chatId = encodeURIComponent(appConfig.officialChannel);
-                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${chatId}&user_id=${userId}`);
+                const chatId = encodeURIComponent(channel);
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${chatId}&user_id=${targetUid}`);
                 const data = await res.json();
                 if (data.ok && data.result) {
                     const status = data.result.status;
-                    return ['member', 'administrator', 'creator'].includes(status);
+                    return ['member', 'administrator', 'creator', 'restricted'].includes(status);
                 }
                 return false;
             } catch (e) {
+                console.error("Direct Telegram getChatMember failed:", e);
                 return false;
             }
         }
@@ -3110,7 +3148,7 @@
         }
 
         function copyRefLink() {
-            navigator.clipboard.writeText(`https://t.me/TrueGamesBot?start=${currentUser.id}`);
+            navigator.clipboard.writeText(`https://t.me/TrueGameBot?start=${currentUser.id}`);
             alert("✅ Referral link copied!");
         }
     </script>
