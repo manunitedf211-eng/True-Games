@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TRUE GAME - Casino & Gaming Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #060a10;
+            --surface: #0f1722;
+            --surface-2: #172334;
+            --border: #243449;
+            --primary: #22c55e;
+            --primary-dark: #15803d;
+            --gold: #f59e0b;
+            --danger: #ef4444;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 90px;
+            overflow-x: hidden;
+            transition: background 0.3s ease;
+        }
+
+        /* FORCE JOIN GATE OVERLAY */
+        #channel-gate {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 13, 0.97);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .gate-card {
+            background: var(--surface);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.25);
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .gate-icon {
+            width: 68px; height: 68px;
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin: 0 auto 14px;
+        }
+        .ch-item-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .join-link-btn {
+            background: #0284c7;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        /* HEADER */
+        .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(6, 10, 16, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand-row { display: flex; align-items: center; gap: 8px; }
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary), #10b981);
+            color: #032210;
+            font-weight: 900;
+            font-size: 0.72rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+        }
+        .brand-title { font-weight: 900; font-size: 0.98rem; letter-spacing: 0.5px; }
+        .top-right-btns { display: flex; align-items: center; gap: 6px; }
+        .bal-chip {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .admin-top-btn {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+        }
+
+        /* LIVE BROADCAST MARQUEE BANNER */
+        .broadcast-strip {
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 14px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .broadcast-strip img {
+            width: 36px; height: 36px; border-radius: 8px; object-fit: cover;
+        }
+
+        .container { max-width: 520px; margin: 0 auto; padding: 12px; }
+
+        /* WALLET QUICK ACTION BAR */
+        .wallet-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .w-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 10px 8px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.76rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #fff;
+        }
+        .w-dep { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .w-wit { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .w-sup { background: var(--surface-2); border: 1px solid var(--border); color: var(--gold); }
+
+        /* PROMO BANNER */
+        .promo-banner {
+            background: linear-gradient(125deg, #064e3b 0%, #0f172a 55%, #1e293b 100%);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .promo-banner h2 { font-size: 1.1rem; font-weight: 900; color: #fff; line-height: 1.25; }
+        .promo-banner span { color: var(--primary); }
+        .promo-banner p { font-size: 0.7rem; color: #cbd5e1; margin-top: 4px; }
+        .play-now-btn {
+            background: var(--primary);
+            color: #032210;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.76rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* QUICK CATEGORY STRIP */
+        .quick-cats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .q-cat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 9px 6px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: 700;
+            position: relative;
+        }
+        .q-cat-card i { display: block; font-size: 1.1rem; color: var(--primary); margin-bottom: 4px; }
+        .hot-tag {
+            position: absolute;
+            top: -6px;
+            right: 6px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.56rem;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 6px;
+        }
+
+        /* FILTER PILLS & SEARCH */
+        .filter-row {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .f-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .f-pill.active {
+            background: var(--primary-dark);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .search-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .search-bar input {
+            width: 100%;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        /* SECTIONS & 3-COL GAME GRID */
+        .sec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0 9px;
+        }
+        .sec-header h3 { font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .view-all-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .games-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+        }
+        .game-tile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.14s ease;
+        }
+        .game-tile:active { transform: scale(0.96); }
+        .game-art {
+            height: 82px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.82rem;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+            position: relative;
+        }
+        .game-art img {
+            width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;
+        }
+        .game-art i { font-size: 1.4rem; margin-bottom: 4px; z-index: 2; }
+        .game-art span { z-index: 2; }
+        .game-name-lbl {
+            padding: 6px 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            background: var(--surface-2);
+        }
+
+        /* MODALS */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 12, 0.88);
+            backdrop-filter: blur(5px);
+            z-index: 500;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-radius: 24px 24px 0 0;
+            padding: 18px;
+        }
+        .inp-field, .sel-field, .txt-area {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.82rem;
+            margin: 8px 0;
+            outline: none;
+        }
+
+        /* BANK & PAYMENT LOGO CARDS */
+        .bank-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin: 10px 0;
+        }
+        .bank-card {
+            background: var(--surface-2);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .bank-card.selected {
+            border-color: var(--primary);
+            background: rgba(34, 197, 94, 0.12);
+        }
+        .bank-logo-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.72rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .bank-info h4 { font-size: 0.78rem; font-weight: 800; }
+        .bank-info p { font-size: 0.64rem; color: var(--muted); }
+
+        /* AVIATOR / CRASH CANVAS */
+        .crash-stage {
+            background: radial-gradient(circle at top right, #1e293b, #060a10);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .crash-mult {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* ADMIN PANEL TABS */
+        .admin-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .a-tab {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .a-tab.active {
+            background: #ef4444;
+            color: #fff;
+            border-color: #f87171;
+        }
+        .admin-sec { display: none; }
+        .admin-sec.active { display: block; }
+
+        .stat-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #090e16;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 11px;
+            z-index: 200;
+        }
+        .b-nav-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+        }
+        .b-nav-btn.active { color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <!-- 1. FORCE CHANNEL JOIN GATE -->
+    <div id="channel-gate">
+        <div class="gate-card">
+            <div class="gate-icon"><i class="fab fa-telegram-plane"></i></div>
+            <h2 style="font-weight:900; font-size:1.15rem;">WELCOME TO TRUE GAME</h2>
+            <p style="font-size:0.76rem; color:var(--muted); margin:6px 0 14px;">
+                ወደ ሚኒ አፑ ለመግባት ከታች ያሉትን ኦፊሻል ቻናሎች Join ማድረግ ይኖርብዎታል!
+            </p>
+            <div id="gate-channels-list"></div>
+            <button class="play-now-btn" style="width:100%; padding:13px; font-size:0.86rem; margin-top:12px;" onclick="verifyChannelMembership()">
+                <i class="fas fa-check-circle"></i> Verify & Enter Casino
+            </button>
+            <div id="gate-status-msg" style="margin-top:10px; font-size:0.76rem; font-weight:800;"></div>
+        </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="brand-row">
+            <span class="brand-badge">TRUE</span>
+            <span class="brand-title">TRUE GAME</span>
+        </div>
+        <div class="top-right-btns">
+            <button class="admin-top-btn" id="admin-panel-trigger" onclick="openAdminPanel()">
+                <i class="fas fa-shield-alt"></i> ADMIN
+            </button>
+            <div class="bal-chip" onclick="openDepositModal()">
+                <i class="fas fa-wallet"></i> <span id="user-coins">0.00</span> ETB
+            </div>
+        </div>
+    </header>
+
+    <!-- LIVE ADMIN BROADCAST BANNER -->
+    <div class="broadcast-strip" id="live-broadcast-bar">
+        <img id="bc-display-img" src="" style="display:none;">
+        <div id="bc-display-text" style="flex:1;"></div>
+    </div>
+
+    <main class="container">
+        <!-- WALLET & SUPPORT BAR -->
+        <div class="wallet-bar">
+            <button class="w-btn w-dep" onclick="openDepositModal()"><i class="fas fa-plus-circle"></i> Deposit</button>
+            <button class="w-btn w-wit" onclick="openWithdrawModal()"><i class="fas fa-arrow-up"></i> Withdraw</button>
+            <button class="w-btn w-sup" onclick="openSupport()"><i class="fas fa-headset"></i> Support</button>
+        </div>
+
+        <!-- HERO BANNER -->
+        <div class="promo-banner">
+            <div>
+                <h2>TRUE <span>AVIATOR</span> & KENO</h2>
+                <p id="bonus-banner-txt">10 ETB Welcome Bonus • +25% First Deposit</p>
+            </div>
+            <button class="play-now-btn" onclick="launchGame('Aviator Jet', 'Crash Games', '#be123c')">Play Now</button>
+        </div>
+
+        <!-- QUICK CATEGORY CARDS -->
+        <div class="quick-cats">
+            <div class="q-cat-card" onclick="selectCategory('Hot')">
+                <span class="hot-tag">HOT</span>
+                <i class="fas fa-fire"></i>Hot
+            </div>
+            <div class="q-cat-card" onclick="selectCategory('Crash Games')">
+                <i class="fas fa-plane-departure"></i>Crash
+            </div>
+            <div class="q-cat-card" onclick="selectCategory('Popular Slots')">
+                <span class="hot-tag">TOP</span>
+                <i class="fas fa-gem"></i>Slots
+            </div>
+            <div class="q-cat-card" onclick="selectCategory('Originals')">
+                <i class="fas fa-crown"></i>Originals
+            </div>
+        </div>
+
+        <!-- FILTER PILLS -->
+        <div class="filter-row" id="category-pills"></div>
+
+        <!-- SEARCH BAR -->
+        <div class="search-bar">
+            <i class="fas fa-search" style="color:var(--muted);"></i>
+            <input type="text" id="game-search-inp" placeholder="Find a game (Aviator, Fast Keno, Mines...)" oninput="renderGames()">
+        </div>
+
+        <!-- DYNAMIC GAME SECTIONS -->
+        <div id="games-sections-area"></div>
+    </main>
+
+    <!-- ================= DEPOSIT MODAL (2-STEP + 8-POINT VERIFIER) ================= -->
+    <div class="modal-bg" id="deposit-modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-weight:900; font-size:1rem;"><i class="fas fa-coins" style="color:var(--primary);"></i> Deposit Funds</h3>
+                <button onclick="closeModal('deposit-modal')" style="background:var(--surface-2); color:#fff; border:none; width:30px; height:30px; border-radius:50%;">✕</button>
+            </div>
+
+            <!-- STEP 1 -->
+            <div id="dep-step-1">
+                <label style="font-size:0.74rem; color:var(--muted); font-weight:700;">1. Select Deposit Method</label>
+                <div class="bank-grid" id="deposit-methods-grid"></div>
+
+                <label style="font-size:0.74rem; color:var(--muted); font-weight:700;">2. Enter Amount (ETB)</label>
+                <input type="number" class="inp-field" id="dep-amount-inp" value="100" min="10" placeholder="Min 10 ETB">
+                <p id="first-dep-hint" style="font-size:0.7rem; color:var(--gold); font-weight:700; margin-bottom:8px;"></p>
+
+                <button class="play-now-btn" style="width:100%; padding:12px;" onclick="goToDepositStep2()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="dep-step-2" style="display:none;">
+                <div style="background:var(--surface-2); border:1px solid var(--primary); border-radius:14px; padding:12px; margin-bottom:10px;">
+                    <div style="font-size:0.72rem; color:var(--muted);">Send <strong id="dep-show-amt" style="color:#fff;"></strong> via <strong id="dep-show-method" style="color:var(--primary);"></strong> to:</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; background:var(--bg); padding:9px 12px; border-radius:10px;">
+                        <div>
+                            <div id="dep-acc-num" style="font-weight:900; font-size:0.95rem; color:var(--gold);"></div>
+                            <div id="dep-acc-name" style="font-size:0.74rem; color:#fff; font-weight:700;"></div>
+                        </div>
+                        <button onclick="copyAccNumber()" style="background:var(--primary); color:#032210; border:none; padding:6px 11px; border-radius:8px; font-weight:900; font-size:0.72rem; cursor:pointer;">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <button class="play-now-btn" style="width:100%; padding:11px; background:#0284c7; color:#fff; margin-bottom:10px;" onclick="showTxInputBox()">
+                    <i class="fas fa-receipt"></i> Transaction (Verify Payment)
+                </button>
+
+                <div id="tx-verify-box" style="display:none;">
+                    <label style="font-size:0.72rem; color:var(--muted); font-weight:700;">Paste Full SMS Transaction Message:</label>
+                    <textarea class="txt-area" id="tx-sms-input" rows="4" placeholder="Paste your Telebirr or CBE confirmation SMS here..."></textarea>
+                    <button class="play-now-btn" style="width:100%; padding:12px;" onclick="verifyTransaction8Checks()">
+                        <i class="fas fa-check-double"></i> Verify
+                    </button>
+                </div>
+
+                <div id="dep-verify-result" style="margin-top:10px; font-size:0.78rem; font-weight:800; text-align:center;"></div>
+                <button onclick="resetDepositModal()" style="background:none; border:none; color:var(--muted); font-size:0.72rem; margin-top:10px; cursor:pointer;">← Back</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= WITHDRAW MODAL (ALL BANKS WITH LOGOS) ================= -->
+    <div class="modal-bg" id="withdraw-modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-weight:900; font-size:1rem;"><i class="fas fa-university" style="color:#3b82f6;"></i> Withdraw Funds</h3>
+                <button onclick="closeModal('withdraw-modal')" style="background:var(--surface-2); color:#fff; border:none; width:30px; height:30px; border-radius:50%;">✕</button>
+            </div>
+
+            <label style="font-size:0.74rem; color:var(--muted); font-weight:700;">Choose Bank / Wallet:</label>
+            <div class="bank-grid" id="withdraw-banks-grid"></div>
+
+            <input type="text" class="inp-field" id="wit-acc-num" placeholder="Account Number / Phone Number">
+            <input type="text" class="inp-field" id="wit-acc-name" placeholder="Account Holder Full Name">
+            <input type="number" class="inp-field" id="wit-amount" placeholder="Withdraw Amount (ETB)">
+
+            <button class="play-now-btn" style="width:100%; padding:12px; background:#2563eb; color:#fff;" onclick="submitWithdrawal()">
+                Submit Withdrawal Request
+            </button>
+            <div id="wit-result-msg" style="margin-top:10px; font-size:0.78rem; font-weight:800; text-align:center;"></div>
+        </div>
+    </div>
+
+    <!-- ================= GAME LAUNCHER MODAL ================= -->
+    <div class="modal-bg" id="game-modal">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 id="modal-game-title" style="font-weight:900; font-size:1rem;">Aviator Jet</h3>
+                    <small id="modal-game-cat" style="color:var(--primary); font-weight:700;">Crash Games</small>
+                </div>
+                <button onclick="closeGameModal()" style="background:var(--surface-2); color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer;">✕</button>
+            </div>
+
+            <div class="crash-stage">
+                <i id="game-stage-icon" class="fas fa-plane" style="font-size:2rem; color:var(--gold); margin-bottom:6px;"></i>
+                <div class="crash-mult" id="live-mult-display">1.00x</div>
+                <div id="game-status-sub" style="font-size:0.7rem; color:var(--muted);">Ready for takeoff</div>
+            </div>
+
+            <input type="number" class="inp-field" id="bet-amount-inp" value="20" min="5" placeholder="Stake amount (ETB)">
+            <button class="play-now-btn" id="start-round-btn" style="width:100%; padding:12px; font-size:0.88rem;" onclick="placeRoundBet()">
+                <i class="fas fa-play"></i> Place Bet & Play
+            </button>
+            <div id="round-result-box" style="margin-top:10px; font-size:0.8rem; font-weight:800; text-align:center; min-height:22px;"></div>
+        </div>
+    </div>
+
+    <!-- ================= SUPER ADMIN PANEL (ONLY FOR 8319043148 & 8797798511) ================= -->
+    <div class="modal-bg" id="admin-modal">
+        <div class="modal-box" style="max-height:95vh;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-weight:900; font-size:1rem; color:#f87171;"><i class="fas fa-crown"></i> TRUE GAME ADMIN</h3>
+                <button onclick="closeModal('admin-modal')" style="background:var(--surface-2); color:#fff; border:none; width:30px; height:30px; border-radius:50%;">✕</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="a-tab active" onclick="switchAdminTab('tab-broadcast', this)">Broadcast</button>
+                <button class="a-tab" onclick="switchAdminTab('tab-statics', this)">Statics</button>
+                <button class="a-tab" onclick="switchAdminTab('tab-games', this)">Game Control</button>
+                <button class="a-tab" onclick="switchAdminTab('tab-crash', this)">Crash Control</button>
+                <button class="a-tab" onclick="switchAdminTab('tab-settings', this)">Bonus & Settings</button>
+            </div>
+
+            <!-- 1. BROADCAST -->
+            <div class="admin-sec active" id="tab-broadcast">
+                <label style="font-size:0.74rem; font-weight:700;">Broadcast Text Message:</label>
+                <textarea class="txt-area" id="adm-bc-text" rows="3" placeholder="Write announcement for all customers..."></textarea>
+                <label style="font-size:0.74rem; font-weight:700;">Photo URL (Optional):</label>
+                <input type="text" class="inp-field" id="adm-bc-photo" placeholder="https://example.com/banner.jpg">
+                <div style="display:flex; gap:10px; align-items:center; margin:8px 0;">
+                    <label style="font-size:0.74rem; font-weight:700;">Text Color:</label>
+                    <input type="color" id="adm-bc-color" value="#22c55e" style="width:45px; height:32px; border:none; background:none;">
+                </div>
+                <button class="play-now-btn" style="width:100%; padding:11px;" onclick="sendAdminBroadcast()">
+                    <i class="fas fa-paper-plane"></i> Send to All Customers
+                </button>
+                <div id="adm-bc-preview" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:12px; font-size:0.75rem;">
+                    <strong>Active Broadcast Preview:</strong>
+                    <p id="adm-bc-prev-txt" style="margin-top:4px; color:var(--muted);">None</p>
+                </div>
+            </div>
+
+            <!-- 2. STATICS (CUSTOMERS & BALANCE CONTROL) -->
+            <div class="admin-sec" id="tab-statics">
+                <div class="stat-card">
+                    <span>Total Registered Players:</span>
+                    <strong id="stat-total-users" style="color:var(--primary);">0</strong>
+                </div>
+                <div id="admin-users-list"></div>
+                <div id="selected-user-editor" style="display:none; background:var(--bg); border:1px solid var(--primary); padding:12px; border-radius:14px; margin-top:10px;">
+                    <h4 id="edit-u-title" style="font-size:0.84rem; margin-bottom:6px;"></h4>
+                    <p id="edit-u-info" style="font-size:0.72rem; color:var(--muted); margin-bottom:8px;"></p>
+                    <input type="number" class="inp-field" id="edit-u-amt" placeholder="Amount (ETB)">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button class="play-now-btn" onclick="adminAdjustBalance('add')">+ Add Balance</button>
+                        <button class="play-now-btn" style="background:#ef4444; color:#fff;" onclick="adminAdjustBalance('sub')">- Deduct Balance</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. GAME CONTROL & INJECTOR -->
+            <div class="admin-sec" id="tab-games">
+                <label style="font-size:0.74rem; font-weight:700;">Select Game to Edit / Inject:</label>
+                <select class="sel-field" id="adm-game-select" onchange="loadGameToEditor()"></select>
+
+                <label style="font-size:0.72rem; color:var(--muted);">Change Game Name:</label>
+                <input type="text" class="inp-field" id="adm-game-name">
+
+                <label style="font-size:0.72rem; color:var(--muted);">Change Game Logo / Image URL:</label>
+                <input type="text" class="inp-field" id="adm-game-logo" placeholder="Paste logo image URL or leave blank for icon">
+
+                <label style="font-size:0.72rem; color:var(--gold); font-weight:700;">Injector Code / Win-Rate & Graph Logic (JSON/JS):</label>
+                <textarea class="txt-area" id="adm-game-injector" rows="3" placeholder='{"winRate": 45, "maxMult": 10.0, "speed": "fast"}'></textarea>
+
+                <button class="play-now-btn" style="width:100%; padding:11px;" onclick="saveGameCustomization()">
+                    <i class="fas fa-code"></i> Apply Injector & Save Game
+                </button>
+            </div>
+
+            <!-- 4. CRASH GAME & AVIATOR MONITOR -->
+            <div class="admin-sec" id="tab-crash">
+                <h4 style="font-size:0.82rem; margin-bottom:8px; color:var(--gold);">Live Crash Games & Aviator Control</h4>
+                <div id="crash-games-status-list"></div>
+                <label style="font-size:0.72rem; color:var(--muted); margin-top:8px; display:block;">Force Next Aviator / Crash Point (e.g., 1.20 or 5.50):</label>
+                <input type="number" step="0.01" class="inp-field" id="adm-force-crash-val" placeholder="Leave empty for auto algorithm">
+                <button class="play-now-btn" style="width:100%; padding:11px;" onclick="saveAviatorControl()">
+                    Set Aviator Crash Point
+                </button>
+            </div>
+
+            <!-- 5. BONUS, CHANNELS, DEPOSIT METHODS & THEME -->
+            <div class="admin-sec" id="tab-settings">
+                <label style="font-size:0.74rem; font-weight:700;">Welcome Bonus (ETB):</label>
+                <input type="number" class="inp-field" id="adm-welcome-bonus" value="10">
+
+                <label style="font-size:0.74rem; font-weight:700;">First Deposit Bonus (%):</label>
+                <input type="number" class="inp-field" id="adm-first-dep-pct" value="25">
+
+                <label style="font-size:0.74rem; font-weight:700;">Casino Background / Theme Color:</label>
+                <input type="color" id="adm-theme-bg" value="#060a10" style="width:100%; height:36px; border:none; margin:6px 0;">
+
+                <button class="play-now-btn" style="width:100%; padding:10px; margin-bottom:12px;" onclick="saveBonusAndTheme()">
+                    Save Bonus & Casino Color
+                </button>
+
+                <hr style="border-color:var(--border); margin:10px 0;">
+                <label style="font-size:0.74rem; font-weight:700;">Add Mandatory Channel:</label>
+                <input type="text" class="inp-field" id="adm-new-ch-title" placeholder="Channel Title (e.g. True Game VIP)">
+                <input type="text" class="inp-field" id="adm-new-ch-url" placeholder="https://t.me/your_channel">
+                <input type="text" class="inp-field" id="adm-new-ch-username" placeholder="@your_channel">
+                <button class="play-now-btn" style="width:100%; padding:9px; background:#0284c7; color:#fff; margin-bottom:12px;" onclick="adminAddChannel()">
+                    + Add Channel
+                </button>
+
+                <hr style="border-color:var(--border); margin:10px 0;">
+                <label style="font-size:0.74rem; font-weight:700;">Add Deposit Method:</label>
+                <input type="text" class="inp-field" id="adm-new-dep-bank" placeholder="Bank Name (e.g. Awash Bank)">
+                <input type="text" class="inp-field" id="adm-new-dep-num" placeholder="Account / Phone Number">
+                <input type="text" class="inp-field" id="adm-new-dep-holder" placeholder="Account Holder Name">
+                <button class="play-now-btn" style="width:100%; padding:9px; background:#16a34a; color:#fff;" onclick="adminAddDepositMethod()">
+                    + Add Deposit Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-bar">
+        <button class="b-nav-btn active" onclick="selectCategory('All')"><i class="fas fa-th-large"></i><span>Games</span></button>
+        <button class="b-nav-btn" onclick="selectCategory('Crash Games')"><i class="fas fa-rocket"></i><span>Crash</span></button>
+        <button class="b-nav-btn" onclick="openDepositModal()"><i class="fas fa-plus-circle"></i><span>Deposit</span></button>
+        <button class="b-nav-btn" onclick="openWithdrawModal()"><i class="fas fa-university"></i><span>Withdraw</span></button>
+        <button class="b-nav-btn" onclick="openSupport()"><i class="fas fa-headset"></i><span>Support</span></button>
+    </nav>
+
+    <script>
+        // ================= TELEGRAM & ADMIN CONFIG =================
+        const ADMIN_IDS = ["8319043148", "8797798511"];
+        const SUPPORT_ID = "8319043148";
+        // Bot Token እዚህ ያስገቡ ቦቱ ቻናሉ ላይ Admin ሲሆን በትክክል Join ማድረጋቸውን ያረጋግጣል
+        const BOT_TOKEN = ""; 
+
+        const tg = window.Telegram ? window.Telegram.WebApp : null;
+        if (tg) { try { tg.expand(); tg.ready(); } catch(e){} }
+
+        let uid = "8797798511";
+        let uname = "@Niro_X12";
+        let fullName = "Player";
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            uid = String(tg.initDataUnsafe.user.id);
+            uname = tg.initDataUnsafe.user.username ? "@" + tg.initDataUnsafe.user.username : ("ID:" + uid);
+            fullName = tg.initDataUnsafe.user.first_name || "Player";
+        }
+
+        // ================= PERSISTENT DATABASE (LOCALSTORAGE) =================
+        let appConfig = JSON.parse(localStorage.getItem("tg_app_config") || "null") || {
+            welcomeBonus: 10,
+            firstDepPct: 25,
+            bgColor: "#060a10",
+            forcedCrash: null,
+            broadcast: { text: "", photo: "", color: "#22c55e" },
+            channels: [
+                { title: "True Games Official", url: "https://t.me/true_games_official", username: "@true_games_official" }
+            ],
+            depositMethods: [
+                { id: "telebirr", name: "Telebirr", number: "0905295422", holder: "Amanuel", color: "#00a859", code: "TB" },
+                { id: "cbe", name: "CBE", number: "1000406976843", holder: "Amanuel Derso", color: "#6d28d9", code: "CBE" }
+            ]
+        };
+
+        const WITHDRAW_BANKS = [
+            { id: "cbe", name: "CBE", sub: "Commercial Bank", color: "#6d28d9", badge: "CBE" },
+            { id: "telebirr", name: "Telebirr", sub: "Ethio Telecom", color: "#00a859", badge: "TB" },
+            { id: "awash", name: "Awash Bank", sub: "Awash International", color: "#ea580c", badge: "AW" },
+            { id: "tsedey", name: "Tsedey Bank", sub: "Tsedey Bank S.C", color: "#0284c7", badge: "TS" },
+            { id: "abay", name: "Abay Bank", sub: "Abay Bank S.C", color: "#1d4ed8", badge: "AB" }
+        ];
+
+        let defaultGames = [
+            { id: "g1", name: "Aviator Jet", cat: "Crash Games", color: "#be123c", icon: "fa-plane", logo: "", status: "Active (Auto 1.1x-25x)", injector: '{"winRate":48,"maxMult":25}' },
+            { id: "g2", name: "Crash Rocket", cat: "Crash Games", color: "#7c3aed", icon: "fa-rocket", logo: "", status: "Active (Turbo Mode)", injector: '{"winRate":45,"maxMult":18}' },
+            { id: "g3", name: "Fast Keno", cat: "Hot", color: "#15803d", icon: "fa-braille", logo: "", status: "Active", injector: '{"winRate":50,"maxMult":10}' },
+            { id: "g4", name: "Lucky Spin Pro", cat: "Hot", color: "#b45309", icon: "fa-dharmachakra", logo: "", status: "Active", injector: '{"winRate":46,"maxMult":12}' },
+            { id: "g5", name: "Gates of Gold", cat: "Popular Slots", color: "#9333ea", icon: "fa-crown", logo: "", status: "Active", injector: '{"winRate":44,"maxMult":15}' },
+            { id: "g6", name: "Sweet Bonanza", cat: "Popular Slots", color: "#db2777", icon: "fa-candy-cane", logo: "", status: "Active", injector: '{"winRate":47,"maxMult":20}' },
+            { id: "g7", name: "Mines Grid", cat: "Originals", color: "#0e7490", icon: "fa-bomb", logo: "", status: "Active", injector: '{"winRate":52,"maxMult":8}' },
+            { id: "g8", name: "Plinko Drop", cat: "Originals", color: "#b91c1c", icon: "fa-sort-amount-down", logo: "", status: "Active", injector: '{"winRate":49,"maxMult":14}' },
+            { id: "g9", name: "Turbo Line", cat: "Crash Games", color: "#0f766e", icon: "fa-bolt", logo: "", status: "Active (High Speed)", injector: '{"winRate":45,"maxMult":30}' }
+        ];
+
+        let gamesList = JSON.parse(localStorage.getItem("tg_games_list") || "null") || defaultGames;
+        let usersDB = JSON.parse(localStorage.getItem("tg_users_db") || "{}");
+        let usedTxIds = JSON.parse(localStorage.getItem("tg_used_tx_ids") || "[]");
+
+        // Register current user & grant Welcome Bonus once
+        if (!usersDB[uid]) {
+            usersDB[uid] = {
+                id: uid,
+                username: uname,
+                name: fullName,
+                balance: Number(appConfig.welcomeBonus || 10),
+                hasDeposited: false,
+                joinedAt: new Date().toLocaleDateString()
+            };
+            saveAllDB();
+        }
+
+        function saveAllDB() {
+            localStorage.setItem("tg_app_config", JSON.stringify(appConfig));
+            localStorage.setItem("tg_games_list", JSON.stringify(gamesList));
+            localStorage.setItem("tg_users_db", JSON.stringify(usersDB));
+            localStorage.setItem("tg_used_tx_ids", JSON.stringify(usedTxIds));
+        }
+
+        // ================= 1. FORCE CHANNEL VERIFICATION =================
+        function renderGateChannels() {
+            const list = document.getElementById("gate-channels-list");
+            list.innerHTML = appConfig.channels.map(ch => `
+                <div class="ch-item-box">
+                    <div style="text-align:left;">
+                        <div style="font-weight:800; font-size:0.82rem;">${ch.title}</div>
+                        <div style="font-size:0.68rem; color:var(--primary);">${ch.username}</div>
+                    </div>
+                    <a href="${ch.url}" target="_blank" class="join-link-btn" onclick="markChannelClicked('${ch.username}')">Join</a>
+                </div>
+            `).join("");
+        }
+
+        let clickedChannels = {};
+        function markChannelClicked(chUser) {
+            clickedChannels[chUser] = true;
+        }
+
+        async function verifyChannelMembership() {
+            const msg = document.getElementById("gate-status-msg");
+            msg.style.color = "var(--gold)";
+            msg.innerText = "Checking channel membership via Bot...";
+
+            let allJoined = true;
+
+            if (BOT_TOKEN) {
+                for (let ch of appConfig.channels) {
+                    try {
+                        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${encodeURIComponent(ch.username)}&user_id=${uid}`);
+                        const data = await res.json();
+                        const status = data.ok ? data.result.status : "left";
+                        if (!["member", "administrator", "creator"].includes(status)) {
+                            allJoined = false;
+                            break;
+                        }
+                    } catch (e) {
+                        allJoined = false;
+                    }
+                }
+            } else {
+                // Fallback verification if BOT_TOKEN is not yet pasted
+                for (let ch of appConfig.channels) {
+                    if (!clickedChannels[ch.username]) {
+                        allJoined = false;
+                        break;
+                    }
+                }
+            }
+
+            if (allJoined) {
+                msg.style.color = "#22c55e";
+                msg.innerText = "✅ Successful! Entering True Game...";
+                setTimeout(() => {
+                    document.getElementById("channel-gate").style.display = "none";
+                }, 700);
+            } else {
+                msg.style.color = "#ef4444";
+                msg.innerText = "❌ ቻናሉን Join አላደረጉም! እባክዎ መጀመሪያ Join ይበሉና Verify ይጫኑ።";
+            }
+        }
+
+        // Re-check whenever user returns to app (catches unjoiners!)
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && BOT_TOKEN) {
+                verifyChannelMembership();
+            }
+        });
+
+        // ================= 2. UI & THEME INITIALIZATION =================
+        function refreshUI() {
+            document.body.style.background = appConfig.bgColor || "#060a10";
+            document.getElementById("user-coins").innerText = usersDB[uid].balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById("bonus-banner-txt").innerText = `${appConfig.welcomeBonus} ETB Welcome • +${appConfig.firstDepPct}% First Deposit`;
+
+            // Show Admin Button ONLY to 8319043148 & 8797798511
+            if (ADMIN_IDS.includes(uid)) {
+                document.getElementById("admin-panel-trigger").style.display = "inline-block";
+            }
+
+            // Show Broadcast Banner if active
+            const bcBar = document.getElementById("live-broadcast-bar");
+            if (appConfig.broadcast && appConfig.broadcast.text) {
+                bcBar.style.display = "flex";
+                const txtEl = document.getElementById("bc-display-text");
+                txtEl.innerText = appConfig.broadcast.text;
+                txtEl.style.color = appConfig.broadcast.color || "#22c55e";
+                const imgEl = document.getElementById("bc-display-img");
+                if (appConfig.broadcast.photo) {
+                    imgEl.src = appConfig.broadcast.photo;
+                    imgEl.style.display = "block";
+                } else {
+                    imgEl.style.display = "none";
+                }
+            }
+        }
+
+        // ================= 3. DEPOSIT SYSTEM + 8-POINT TRANSACTION VERIFIER =================
+        let selectedDepMethod = null;
+
+        function openDepositModal() {
+            resetDepositModal();
+            const grid = document.getElementById("deposit-methods-grid");
+            grid.innerHTML = appConfig.depositMethods.map((m, idx) => `
+                <div class="bank-card ${idx === 0 ? 'selected' : ''}" onclick="selectDepMethod('${m.id}', this)">
+                    <div class="bank-logo-badge" style="background:${m.color};">${m.code}</div>
+                    <div class="bank-info">
+                        <h4>${m.name}</h4>
+                        <p>Instant Verify</p>
+                    </div>
+                </div>
+            `).join("");
+            selectedDepMethod = appConfig.depositMethods[0];
+
+            const hint = document.getElementById("first-dep-hint");
+            if (!usersDB[uid].hasDeposited) {
+                hint.innerText = `🎁 First Deposit Bonus: Get +${appConfig.firstDepPct}% extra ETB!`;
+            } else {
+                hint.innerText = "";
+            }
+            document.getElementById("deposit-modal").style.display = "flex";
+        }
+
+        function selectDepMethod(id, el) {
+            document.querySelectorAll("#deposit-methods-grid .bank-card").forEach(c => c.classList.remove("selected"));
+            el.classList.add("selected");
+            selectedDepMethod = appConfig.depositMethods.find(m => m.id === id);
+        }
+
+        function goToDepositStep2() {
+            const amt = parseFloat(document.getElementById("dep-amount-inp").value);
+            if (isNaN(amt) || amt < 10) {
+                alert("Minimum deposit is 10 ETB.");
+                return;
+            }
+            document.getElementById("dep-show-amt").innerText = amt + " ETB";
+            document.getElementById("dep-show-method").innerText = selectedDepMethod.name;
+            document.getElementById("dep-acc-num").innerText = selectedDepMethod.number;
+            document.getElementById("dep-acc-name").innerText = selectedDepMethod.holder;
+
+            document.getElementById("dep-step-1").style.display = "none";
+            document.getElementById("dep-step-2").style.display = "block";
+        }
+
+        function copyAccNumber() {
+            navigator.clipboard.writeText(selectedDepMethod.number);
+            alert("Copied: " + selectedDepMethod.number);
+        }
+
+        function showTxInputBox() {
+            document.getElementById("tx-verify-box").style.display = "block";
+        }
+
+        function resetDepositModal() {
+            document.getElementById("dep-step-1").style.display = "block";
+            document.getElementById("dep-step-2").style.display = "none";
+            document.getElementById("tx-verify-box").style.display = "none";
+            document.getElementById("dep-verify-result").innerText = "";
+            document.getElementById("tx-sms-input").value = "";
+        }
+
+        function verifyTransaction8Checks() {
+            const sms = document.getElementById("tx-sms-input").value.trim();
+            const expectedAmt = parseFloat(document.getElementById("dep-amount-inp").value);
+            const resBox = document.getElementById("dep-verify-result");
+            const lowerSms = sms.toLowerCase();
+
+            // Extract Transaction ID (e.g. FT24..., BGH..., or 8-14 alphanumeric ID)
+            const txMatch = sms.match(/\b([A-Z0-9]{8,16})\b/);
+            const txId = txMatch ? txMatch[1] : null;
+
+            // 8 STRICT VERIFICATION CHECKS:
+            const c1_notEmpty = sms.length >= 25;
+            const c2_methodMatch = lowerSms.includes(selectedDepMethod.name.toLowerCase()) ||
+                                   (selectedDepMethod.id === "cbe" && (lowerSms.includes("commercial bank") || lowerSms.includes("cbe") || lowerSms.includes("etb"))) ||
+                                   (selectedDepMethod.id === "telebirr" && lowerSms.includes("telebirr"));
+            const c3_receiverAccount = sms.includes(selectedDepMethod.number) || sms.includes(selectedDepMethod.number.slice(-4));
+            const c4_receiverName = lowerSms.includes(selectedDepMethod.holder.split(" ")[0].toLowerCase());
+            const c5_amountMatch = sms.includes(String(expectedAmt)) || sms.includes(expectedAmt.toFixed(2));
+            const c6_hasTxId = Boolean(txId);
+            const c7_notDuplicate = txId && !usedTxIds.includes(txId);
+            const c8_successKeyword = lowerSms.includes("transferred") || lowerSms.includes("credited") || lowerSms.includes("successful") || lowerSms.includes("completed") || lowerSms.includes("sent");
+
+            if (c1_notEmpty && c2_methodMatch && c3_receiverAccount && c4_receiverName && c5_amountMatch && c6_hasTxId && c7_notDuplicate && c8_successKeyword) {
+                usedTxIds.push(txId);
+                let bonus = 0;
+                if (!usersDB[uid].hasDeposited) {
+                    bonus = (expectedAmt * Number(appConfig.firstDepPct)) / 100;
+                    usersDB[uid].hasDeposited = true;
+                }
+                const totalCredit = expectedAmt + bonus;
+                usersDB[uid].balance += totalCredit;
+                saveAllDB();
+                refreshUI();
+
+                resBox.style.color = "#22c55e";
+                resBox.innerHTML = `✅ Verified! +${expectedAmt} ETB ${bonus > 0 ? `(+${bonus} ETB First Deposit Bonus)` : ''} added to your balance!`;
+            } else {
+                resBox.style.color = "#ef4444";
+                resBox.innerHTML = `❌ FAILED! Fake, used, or mismatched transaction message. Please check amount, receiver (${selectedDepMethod.holder}), and SMS text.`;
+            }
+        }
+
+        // ================= 4. WITHDRAWAL SYSTEM (ALL BANKS WITH LOGOS) =================
+        let selectedWitBank = WITHDRAW_BANKS[0];
+
+        function openWithdrawModal() {
+            const grid = document.getElementById("withdraw-banks-grid");
+            grid.innerHTML = WITHDRAW_BANKS.map((b, i) => `
+                <div class="bank-card ${i === 0 ? 'selected' : ''}" onclick="selectWitBank('${b.id}', this)">
+                    <div class="bank-logo-badge" style="background:${b.color};">${b.badge}</div>
+                    <div class="bank-info">
+                        <h4>${b.name}</h4>
+                        <p>${b.sub}</p>
+                    </div>
+                </div>
+            `).join("");
+            selectedWitBank = WITHDRAW_BANKS[0];
+            document.getElementById("wit-result-msg").innerText = "";
+            document.getElementById("withdraw-modal").style.display = "flex";
+        }
+
+        function selectWitBank(id, el) {
+            document.querySelectorAll("#withdraw-banks-grid .bank-card").forEach(c => c.classList.remove("selected"));
+            el.classList.add("selected");
+            selectedWitBank = WITHDRAW_BANKS.find(b => b.id === id);
+        }
+
+        function submitWithdrawal() {
+            const acc = document.getElementById("wit-acc-num").value.trim();
+            const holder = document.getElementById("wit-acc-name").value.trim();
+            const amt = parseFloat(document.getElementById("wit-amount").value);
+            const msg = document.getElementById("wit-result-msg");
+
+            if (!acc || !holder || isNaN(amt) || amt < 50) {
+                msg.style.color = "#ef4444";
+                msg.innerText = "Please enter valid bank details and minimum 50 ETB.";
+                return;
+            }
+            if (amt > usersDB[uid].balance) {
+                msg.style.color = "#ef4444";
+                msg.innerText = "Insufficient balance!";
+                return;
+            }
+
+            usersDB[uid].balance -= amt;
+            saveAllDB();
+            refreshUI();
+
+            msg.style.color = "#22c55e";
+            msg.innerText = `✅ Withdrawal of ${amt} ETB to ${selectedWitBank.name} (${acc}) submitted!`;
+        }
+
+        // ================= 5. SUPPORT BUTTON =================
+        function openSupport() {
+            const url = `tg://user?id=${SUPPORT_ID}`;
+            if (tg && tg.openTelegramLink) {
+                tg.openTelegramLink(`https://t.me/+${SUPPORT_ID}`);
+            }
+            window.open(url, "_blank");
+        }
+
+        // ================= 6. GAMES RENDER & PLAY ENGINE =================
+        let activeCat = "All";
+        let currentGame = null;
+        const CATEGORIES = ["All", "Hot", "Crash Games", "Popular Slots", "Originals"];
+
+        function renderPills() {
+            document.getElementById("category-pills").innerHTML = CATEGORIES.map(c =>
+                `<button class="f-pill ${activeCat === c ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>`
+            ).join("");
+        }
+
+        function selectCategory(cat) {
+            activeCat = cat;
+            renderPills();
+            renderGames();
+        }
+
+        function renderGames() {
+            const q = document.getElementById("game-search-inp").value.trim().toLowerCase();
+            const area = document.getElementById("games-sections-area");
+            const filtered = gamesList.filter(g =>
+                (activeCat === "All" || g.cat === activeCat) &&
+                (g.name.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q))
+            );
+
+            const groups = {};
+            filtered.forEach(g => {
+                if (!groups[g.cat]) groups[g.cat] = [];
+                groups[g.cat].push(g);
+            });
+
+            let html = "";
+            Object.keys(groups).forEach(catName => {
+                html += `
+                    <div class="sec-header">
+                        <h3>${catName}</h3>
+                        <button class="view-all-btn" onclick="selectCategory('${catName}')">View All</button>
+                    </div>
+                    <div class="games-grid-3">
+                `;
+                groups[catName].forEach(g => {
+                    const artContent = g.logo
+                        ? `<img src="${g.logo}" alt="${g.name}">`
+                        : `<i class="fas ${g.icon}"></i><span>${g.name.split(" ")[0]}</span>`;
+                    html += `
+                        <div class="game-tile" onclick="launchGameById('${g.id}')">
+                            <div class="game-art" style="background:linear-gradient(135deg, ${g.color}, #0f172a);">
+                                ${artContent}
+                            </div>
+                            <div class="game-name-lbl">${g.name}</div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            });
+            area.innerHTML = html || `<div style="text-align:center; padding:24px; color:var(--muted);">No games found.</div>`;
+        }
+
+        function launchGameById(id) {
+            const g = gamesList.find(x => x.id === id) || gamesList[0];
+            launchGame(g.name, g.cat, g.color, g);
+        }
+
+        function launchGame(name, cat, color, gameObj) {
+            currentGame = gameObj || gamesList.find(g => g.name === name) || gamesList[0];
+            document.getElementById("modal-game-title").innerText = currentGame.name;
+            document.getElementById("modal-game-cat").innerText = currentGame.cat;
+            document.getElementById("live-mult-display").innerText = "1.00x";
+            document.getElementById("live-mult-display").style.color = "var(--primary)";
+            document.getElementById("round-result-box").innerText = "";
+            document.getElementById("game-modal").style.display = "flex";
+        }
+
+        function closeGameModal() {
+            document.getElementById("game-modal").style.display = "none";
+        }
+
+        function placeRoundBet() {
+            const stake = parseFloat(document.getElementById("bet-amount-inp").value);
+            const resBox = document.getElementById("round-result-box");
+            const multEl = document.getElementById("live-mult-display");
+
+            if (isNaN(stake) || stake < 5 || stake > usersDB[uid].balance) {
+                resBox.style.color = "#ef4444";
+                resBox.innerText = "Invalid stake or insufficient balance.";
+                return;
+            }
+
+            usersDB[uid].balance -= stake;
+            saveAllDB();
+            refreshUI();
+
+            // Read Injector Rules
+            let rules = { winRate: 45, maxMult: 15 };
+            try { rules = JSON.parse(currentGame.injector); } catch(e){}
+
+            let crashPoint;
+            if (appConfig.forcedCrash && currentGame.cat === "Crash Games") {
+                crashPoint = parseFloat(appConfig.forcedCrash);
+                appConfig.forcedCrash = null; // One-time forced point
+                saveAllDB();
+            } else {
+                const isWin = (Math.random() * 100) < (rules.winRate || 45);
+                crashPoint = isWin
+                    ? (1.25 + Math.random() * 2.5).toFixed(2)
+                    : (0.00).toFixed(2);
+            }
+
+            let cur = 1.00;
+            const timer = setInterval(() => {
+                cur += 0.14;
+                multEl.innerText = cur.toFixed(2) + "x";
+                if (cur >= parseFloat(crashPoint)) {
+                    clearInterval(timer);
+                    if (parseFloat(crashPoint) >= 1.2) {
+                        const winAmt = stake * parseFloat(crashPoint);
+                        usersDB[uid].balance += winAmt;
+                        multEl.innerText = crashPoint + "x WIN!";
+                        multEl.style.color = "#22c55e";
+                        resBox.style.color = "#22c55e";
+                        resBox.innerText = `🎉 Won +${winAmt.toFixed(2)} ETB!`;
+                    } else {
+                        multEl.innerText = "CRASHED!";
+                        multEl.style.color = "#ef4444";
+                        resBox.style.color = "#ef4444";
+                        resBox.innerText = `💥 Crashed! Lost ${stake} ETB`;
+                    }
+                    saveAllDB();
+                    refreshUI();
+                }
+            }, 60);
+        }
+
+        // ================= 7. SUPER ADMIN PANEL LOGIC =================
+        let selectedUserIdForEdit = null;
+
+        function openAdminPanel() {
+            if (!ADMIN_IDS.includes(uid)) return;
+            renderAdminStatics();
+            populateAdminGameSelect();
+            renderCrashControlList();
+            document.getElementById("adm-welcome-bonus").value = appConfig.welcomeBonus;
+            document.getElementById("adm-first-dep-pct").value = appConfig.firstDepPct;
+            document.getElementById("adm-theme-bg").value = appConfig.bgColor;
+            document.getElementById("admin-modal").style.display = "flex";
+        }
+
+        function switchAdminTab(tabId, btn) {
+            document.querySelectorAll(".admin-sec").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".a-tab").forEach(b => b.classList.remove("active"));
+            document.getElementById(tabId).classList.add("active");
+            btn.classList.add("active");
+        }
+
+        function sendAdminBroadcast() {
+            const text = document.getElementById("adm-bc-text").value.trim();
+            const photo = document.getElementById("adm-bc-photo").value.trim();
+            const color = document.getElementById("adm-bc-color").value;
+            appConfig.broadcast = { text, photo, color };
+            saveAllDB();
+            refreshUI();
+            document.getElementById("adm-bc-prev-txt").innerText = text || "Cleared";
+            document.getElementById("adm-bc-prev-txt").style.color = color;
+            alert("Broadcast updated for all customers!");
+        }
+
+        function renderAdminStatics() {
+            const keys = Object.keys(usersDB);
+            document.getElementById("stat-total-users").innerText = keys.length;
+            const list = document.getElementById("admin-users-list");
+            list.innerHTML = keys.map(k => {
+                const u = usersDB[k];
+                return `
+                    <div class="stat-card" style="cursor:pointer;" onclick="selectUserToEdit('${u.id}')">
+                        <div>
+                            <div style="font-weight:800; font-size:0.8rem;">${u.name} (${u.username})</div>
+                            <div style="font-size:0.68rem; color:var(--muted);">ID: ${u.id}</div>
+                        </div>
+                        <strong style="color:var(--primary); font-size:0.82rem;">${u.balance.toFixed(2)} ETB</strong>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectUserToEdit(id) {
+            selectedUserIdForEdit = id;
+            const u = usersDB[id];
+            document.getElementById("selected-user-editor").style.display = "block";
+            document.getElementById("edit-u-title").innerText = `Manage: ${u.name} (${u.username})`;
+            document.getElementById("edit-u-info").innerText = `Telegram ID: ${u.id} | Current Balance: ${u.balance.toFixed(2)} ETB`;
+        }
+
+        function adminAdjustBalance(type) {
+            if (!selectedUserIdForEdit) return;
+            const amt = parseFloat(document.getElementById("edit-u-amt").value);
+            if (isNaN(amt) || amt <= 0) return;
+            if (type === "add") usersDB[selectedUserIdForEdit].balance += amt;
+            else usersDB[selectedUserIdForEdit].balance = Math.max(0, usersDB[selectedUserIdForEdit].balance - amt);
+            saveAllDB();
+            refreshUI();
+            renderAdminStatics();
+            selectUserToEdit(selectedUserIdForEdit);
+        }
+
+        function populateAdminGameSelect() {
+            const sel = document.getElementById("adm-game-select");
+            sel.innerHTML = gamesList.map(g => `<option value="${g.id}">${g.name} (${g.cat})</option>`).join("");
+            loadGameToEditor();
+        }
+
+        function loadGameToEditor() {
+            const id = document.getElementById("adm-game-select").value;
+            const g = gamesList.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById("adm-game-name").value = g.name;
+            document.getElementById("adm-game-logo").value = g.logo || "";
+            document.getElementById("adm-game-injector").value = g.injector || "";
+        }
+
+        function saveGameCustomization() {
+            const id = document.getElementById("adm-game-select").value;
+            const g = gamesList.find(x => x.id === id);
+            if (!g) return;
+            g.name = document.getElementById("adm-game-name").value.trim() || g.name;
+            g.logo = document.getElementById("adm-game-logo").value.trim();
+            g.injector = document.getElementById("adm-game-injector").value.trim();
+            saveAllDB();
+            renderGames();
+            alert("Game updated & Injector code applied!");
+        }
+
+        function renderCrashControlList() {
+            const crashGames = gamesList.filter(g => g.cat === "Crash Games");
+            document.getElementById("crash-games-status-list").innerHTML = crashGames.map(g => `
+                <div class="stat-card">
+                    <div>
+                        <div style="font-weight:800; font-size:0.8rem;">${g.name}</div>
+                        <div style="font-size:0.68rem; color:var(--primary);">${g.status}</div>
+                    </div>
+                    <span style="font-size:0.68rem; background:rgba(34,197,94,0.15); color:var(--primary); padding:3px 8px; border-radius:8px;">ONLINE</span>
+                </div>
+            `).join("");
+        }
+
+        function saveAviatorControl() {
+            const val = document.getElementById("adm-force-crash-val").value;
+            appConfig.forcedCrash = val ? parseFloat(val) : null;
+            saveAllDB();
+            alert(val ? `Next Crash/Aviator point set to ${val}x!` : "Returned to automatic algorithm.");
+        }
+
+        function saveBonusAndTheme() {
+            appConfig.welcomeBonus = parseFloat(document.getElementById("adm-welcome-bonus").value) || 10;
+            appConfig.firstDepPct = parseFloat(document.getElementById("adm-first-dep-pct").value) || 25;
+            appConfig.bgColor = document.getElementById("adm-theme-bg").value;
+            saveAllDB();
+            refreshUI();
+            alert("Bonus & Theme saved!");
+        }
+
+        function adminAddChannel() {
+            const title = document.getElementById("adm-new-ch-title").value.trim();
+            const url = document.getElementById("adm-new-ch-url").value.trim();
+            const username = document.getElementById("adm-new-ch-username").value.trim();
+            if (!title || !url || !username) return;
+            appConfig.channels.push({ title, url, username });
+            saveAllDB();
+            renderGateChannels();
+            alert("New mandatory channel added!");
+        }
+
+        function adminAddDepositMethod() {
+            const name = document.getElementById("adm-new-dep-bank").value.trim();
+            const number = document.getElementById("adm-new-dep-num").value.trim();
+            const holder = document.getElementById("adm-new-dep-holder").value.trim();
+            if (!name || !number || !holder) return;
+            appConfig.depositMethods.push({
+                id: "dep_" + Date.now(),
+                name,
+                number,
+                holder,
+                color: "#0284c7",
+                code: name.slice(0, 3).toUpperCase()
+            });
+            saveAllDB();
+            alert("New deposit method added!");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = "none";
+        }
+
+        // ================= BOOT APP =================
+        document.addEventListener("DOMContentLoaded", () => {
+            renderGateChannels();
+            refreshUI();
+            renderPills();
+            renderGames();
+        });
+    </script>
+</body>
+</html>
