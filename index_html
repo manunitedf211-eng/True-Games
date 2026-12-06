@@ -52,7 +52,7 @@
         }
 
         .spinning-logo {
-            font-size: 2rem;
+            font-size: 1.85rem;
             font-weight: 900;
             letter-spacing: 2px;
             text-transform: uppercase;
@@ -70,9 +70,9 @@
         }
 
         .spinning-logo img {
-            width: 54px;
-            height: 54px;
-            border-radius: 12px;
+            width: 58px;
+            height: 58px;
+            border-radius: 14px;
             object-fit: cover;
         }
 
@@ -197,20 +197,19 @@
             cursor: pointer;
         }
 
-        /* Standalone Floating Pending Timer Pill (Only when user left mini app / switched tab; disappears on Cancel) */
-        #floating-pending-pill {
+        /* Standalone Timer Pill (only shown when returning to app with active deposit timer; disappears when cancelled) */
+        #standalone-timer-pill {
             display: none;
             margin: 8px 14px 0;
-            padding: 9px 12px;
-            border-radius: 12px;
-            background: rgba(245, 200, 76, 0.14);
-            border: 1px solid #f5c84c;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(245, 200, 76, 0.12);
+            border: 1px solid rgba(245, 200, 76, 0.45);
             color: #ffd54f;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 800;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
             cursor: pointer;
         }
 
@@ -466,7 +465,7 @@
             text-align: center;
             text-transform: uppercase;
             z-index: 3;
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.58);
             padding: 3px 5px;
             border-radius: 6px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.9);
@@ -689,14 +688,14 @@
         }
 
         .spain-orb {
-            width: 92px;
-            height: 92px;
+            width: 96px;
+            height: 96px;
             border-radius: 50%;
             background: linear-gradient(135deg, #ff9800 0%, #ff3d00 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.3rem;
+            font-size: 2.1rem;
             font-weight: 900;
             color: #fff;
             margin: 14px auto;
@@ -913,7 +912,7 @@
 </head>
 <body>
 
-    <!-- 3-Second Rotating Splash Screen -->
+    <!-- 3-Second Rotating Splash Screen (Pre-Entry Logo) -->
     <div id="splash-screen">
         <div class="spinning-logo" id="splash-logo-box">
             <img id="splash-custom-img" src="" alt="" style="display:none;">
@@ -942,7 +941,7 @@
         </div>
     </div>
 
-    <!-- Top APK Strip -->
+    <!-- APK Top Strip -->
     <div class="apk-strip">
         <div style="display:flex; align-items:center; gap:8px;">
             <span style="background:rgba(23,212,102,0.18); color:var(--primary); padding:2px 6px; border-radius:6px; font-weight:800;">APK</span>
@@ -968,9 +967,9 @@
         </div>
     </div>
 
-    <!-- Persistent Pending Pill (Stays when leaving mini app or switching pages; removed when cancelled) -->
-    <div id="floating-pending-pill" onclick="openPendingModal()">
-        <span>● Pending Deposit Timer: <strong id="pill-pending-timer">30:00</strong></span>
+    <!-- Standalone Timer Pill (Visible when user left/re-entered app with an active deposit timer; disappears when cancelled) -->
+    <div id="standalone-timer-pill" onclick="openPendingModal()">
+        <span>⏱ Deposit Timer: <strong id="pill-pending-timer">30:00</strong></span>
         <span style="text-decoration:underline;">Open</span>
     </div>
 
@@ -1066,7 +1065,7 @@
         </div>
         <input type="text" id="game-search-input" class="form-input" placeholder="🔍 Find a Game..." oninput="searchGames()">
 
-        <!-- Games Grid (Each Game has its Own Individual Logo Support) -->
+        <!-- Games Grid (Each Game has its Own Individual Full-Bleed Logo Support) -->
         <div class="games-grid" id="games-list-grid">
             <div class="game-card" data-game-key="aviator" data-cat="hot crash popular" data-name="aviator" style="background:linear-gradient(180deg, #5c121b 0%, var(--card-bg) 100%);" onclick="openGame('Aviator')">
                 <img class="game-card-bg-img" src="" alt="Aviator">
@@ -1617,18 +1616,19 @@
         </div>
 
         <div class="deposit-box" style="margin-top:12px; text-align:center;">
-            <div style="font-size:0.78rem; color:var(--primary); font-weight:800;" id="spain-free-status">
+            <div style="font-size:0.8rem; color:var(--primary); font-weight:800;" id="spain-free-status">
                 New User Free Spins Left: 3 Spain
             </div>
             <div class="spain-orb" id="spain-result-orb">🇪🇸</div>
             <div id="spain-outcome-text" style="font-size:1.25rem; font-weight:900; margin-bottom:6px;">Ready to Play Spain</div>
             <div id="spain-sub-text" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">
-                First 3 plays are Free (1 Spain) for new users.
+                New users get 3 Free Spain plays • Free/0 & 1 Spain supported
             </div>
 
-            <label style="font-size:0.78rem; color:var(--text-muted); display:block; text-align:left; margin-bottom:5px;">Select Bet Tier (or use Free Spain):</label>
+            <label style="font-size:0.78rem; color:var(--text-muted); display:block; text-align:left; margin-bottom:5px;">Select Stake / Odds Tier:</label>
             <select id="spain-bet-select" class="form-input">
                 <option value="0">Free / 0 (99%)</option>
+                <option value="0_spain">1 Spain (99%)</option>
                 <option value="5">5 Birr (3%)</option>
                 <option value="15">15 Birr (2%)</option>
                 <option value="50">50 Birr (1%)</option>
@@ -1701,7 +1701,7 @@
         const BOT_TOKEN = "9110388780:AAGgy6NnYg1po0C8g4YGWtEKyPEHOurOWBs";
         const OFFICIAL_CHANNEL = "@true_games_official";
 
-        // Web Audio Sound Effects for Spain Win & Loss
+        // Web Audio Sound Effects (Win & Loss/Crash)
         function playGameSound(isWin) {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1721,8 +1721,8 @@
                     osc.stop(ctx.currentTime + 0.42);
                 } else {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(240, ctx.currentTime);
-                    osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.35);
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(95, ctx.currentTime + 0.35);
                     gain.gain.setValueAtTime(0.22, ctx.currentTime);
                     osc.start();
                     osc.stop(ctx.currentTime + 0.38);
@@ -1758,7 +1758,7 @@
             shamoMinutes: parseInt(localStorage.getItem('tg_shamo_minutes') || '1440', 10)
         };
 
-        // Continuous Deposit Timer State (1800s = 30m)
+        // Persistent Deposit Timer State (30 mins = 1800s)
         const THIRTY_MIN_SECONDS = 30 * 60;
         let depositTimerSec = parseInt(localStorage.getItem('tg_dep_timer_sec') || '0', 10);
         let depositTimerActive = localStorage.getItem('tg_dep_timer_active') === 'true';
@@ -1771,6 +1771,7 @@
         let selectedDep = { method: 'Telebirr', account: '0905295422', name: 'Amanuel', amount: 100 };
         let selectedWdBanks = ['Telebirr'];
         let modalMode = null;
+        let pendingExitCallback = null;
 
         function hasAdminAccess(uid) {
             if (OWNER_IDS.includes(Number(uid))) return true;
@@ -1849,7 +1850,7 @@
             if (prevVal) sel.value = prevVal;
         }
 
-        // Continuous Timer (Persists even when leaving Mini App; disappears when cancelled)
+        // Timer that survives leaving Mini App and clears completely on Cancel
         function startDepositTimer(resetTo30Min = false) {
             if (resetTo30Min) {
                 depositTimerSec = THIRTY_MIN_SECONDS;
@@ -1871,14 +1872,14 @@
 
                 if (depositTimerSec <= 0) {
                     clearInterval(depositTimerInterval);
-                    depositTimerActive = false;
-                    localStorage.setItem('tg_dep_timer_active', 'false');
+                    stopDepositTimer();
                     resetDepositToStart();
                     openStatusModal(
                         'expired_deposit',
-                        'FAILED',
+                        '● EXPIRED',
                         'Transaction Time Expired (30:00)',
-                        '30 minutes passed without transaction verification. Marked as Failed — please start a fresh deposit.',
+                        '30 minutes passed without verification. Start a new deposit if needed.',
+                        null,
                         null
                     );
                 }
@@ -1887,10 +1888,11 @@
 
         function stopDepositTimer() {
             depositTimerActive = false;
+            depositTimerSec = 0;
             localStorage.setItem('tg_dep_timer_active', 'false');
             localStorage.setItem('tg_dep_timer_sec', '0');
             if (depositTimerInterval) clearInterval(depositTimerInterval);
-            document.getElementById('floating-pending-pill').style.display = 'none';
+            document.getElementById('standalone-timer-pill').style.display = 'none';
         }
 
         function updateDepositTimerUI() {
@@ -1900,9 +1902,12 @@
                 timerEl.innerText = `⏱ Transaction Timer: ${formatted} remaining`;
             }
 
-            const pill = document.getElementById('floating-pending-pill');
+            const pill = document.getElementById('standalone-timer-pill');
             const pillTime = document.getElementById('pill-pending-timer');
-            if (depositTimerActive && depositTimerSec > 0) {
+            const onDepositPage = document.getElementById('page-deposit').classList.contains('active') &&
+                                  document.getElementById('deposit-step-2').style.display === 'block';
+
+            if (depositTimerActive && depositTimerSec > 0 && !onDepositPage) {
                 pill.style.display = 'flex';
                 pillTime.innerText = formatted;
             } else {
@@ -2078,23 +2083,25 @@
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") {
                 checkChannelMembershipOnEntry();
+                updateDepositTimerUI();
             }
         });
 
-        // Navigation: Pending Deposit Modal with Continue -> Deposit & Cancel -> Cancel Deposit
+        // Navigation: Pending modal when leaving active deposit step
         function switchPage(pageId, navEl) {
             const onDepositStep2 = document.getElementById('deposit-step-2').style.display === 'block';
             if (onDepositStep2 && pageId !== 'deposit' && depositTimerActive) {
                 openStatusModal(
                     'exit_deposit',
                     '● PENDING',
-                    'Deposit Transaction Pending',
-                    'Your deposit is still pending. Tap Continue to go to Deposit or Cancel to cancel this deposit.',
-                    `⏱ Timer: ${formatMMSS(depositTimerSec)}`,
+                    'Deposit Pending',
+                    'Your deposit is still pending. Tap Continue to return to Deposit or Cancel to cancel it.',
+                    `⏱ ${formatMMSS(depositTimerSec)}`,
                     () => {
                         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
                         document.getElementById('page-deposit').classList.add('active');
                         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                        updateDepositTimerUI();
                     }
                 );
                 return;
@@ -2106,6 +2113,7 @@
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 navEl.classList.add('active');
             }
+            updateDepositTimerUI();
             if (pageId === 'profile') renderProfileActivities();
             if (pageId === 'admin') {
                 populateGameSelectDropdown();
@@ -2113,7 +2121,6 @@
             }
         }
 
-        let pendingExitCallback = null;
         function openStatusModal(mode, badgeText, title, desc, timerText, onConfirm = null) {
             modalMode = mode;
             pendingExitCallback = onConfirm;
@@ -2158,6 +2165,7 @@
             document.getElementById('page-deposit').classList.add('active');
             document.getElementById('deposit-step-1').style.display = 'none';
             document.getElementById('deposit-step-2').style.display = 'block';
+            updateDepositTimerUI();
         }
 
         function switchPromoTab(tab) {
@@ -2271,7 +2279,8 @@
         }
 
         function playSpainRound() {
-            const selectedStake = parseFloat(document.getElementById('spain-bet-select').value) || 0;
+            const selectedVal = document.getElementById('spain-bet-select').value;
+            const numericStake = (selectedVal === "0" || selectedVal === "0_spain") ? 0 : (parseFloat(selectedVal) || 0);
             let usedFree = false;
 
             if (currentUser.freeSpainLeft > 0) {
@@ -2279,13 +2288,14 @@
                 localStorage.setItem('tg_free_spain_left', String(currentUser.freeSpainLeft));
                 usedFree = true;
                 updateSpainFreeUI();
-            } else if (selectedStake > 0) {
-                if (selectedStake > currentUser.balance) {
+            } else if (numericStake > 0) {
+                if (numericStake > currentUser.balance) {
                     playGameSound(false);
+                    document.getElementById('spain-outcome-text').style.color = "#ff5252";
                     document.getElementById('spain-outcome-text').innerText = "❌ Insufficient Balance!";
                     return;
                 }
-                currentUser.balance -= selectedStake;
+                currentUser.balance -= numericStake;
                 refreshBalanceUI();
             }
 
@@ -2303,10 +2313,10 @@
                 subEl.innerText = `+${outcome.reward} ETB credited to wallet`;
                 playGameSound(true);
             } else if (outcome.type === "free_spain") {
-                orb.innerText = "🇪🇸";
+                orb.innerText = "1🇪🇸";
                 titleEl.style.color = "#ffd54f";
                 titleEl.innerText = "1 Spain";
-                subEl.innerText = usedFree ? "Free Spain round completed" : "Spain round completed (0 ETB)";
+                subEl.innerText = usedFree ? "Free Spain round used" : "1 Spain outcome";
                 playGameSound(false);
             } else {
                 orb.innerText = "0";
@@ -2317,7 +2327,7 @@
             }
         }
 
-        // ================= DEPOSIT + CONTINUOUS TIMER + SMS VERIFICATION =================
+        // ================= DEPOSIT + TIMER + SMS VERIFICATION =================
         function setDepositPreset(val, el) {
             document.getElementById('deposit-amount-input').value = val;
             document.querySelectorAll('#dep-preset-row .preset-chip').forEach(c => c.classList.remove('active'));
@@ -2731,6 +2741,7 @@
                         btn.innerText = "TRY AGAIN";
                         btn.style.background = "var(--primary-grad)";
                         drawCrashGraph(true);
+                        playGameSound(false);
                     }
                 }, 100);
             } else {
@@ -2744,6 +2755,7 @@
                 btn.innerText = "BET & FLY";
                 btn.style.background = "var(--primary-grad)";
                 drawCrashGraph(false);
+                playGameSound(true);
             }
         }
 
