@@ -197,7 +197,7 @@
             cursor: pointer;
         }
 
-        /* Standalone Timer Pill (only shown when returning to app with active deposit timer; disappears when cancelled) */
+        /* Standalone Timer Pill */
         #standalone-timer-pill {
             display: none;
             margin: 8px 14px 0;
@@ -930,8 +930,8 @@
                 ወደ True Games ለመግባት በመጀመሪያ ኦፊሴላዊ ቻናላችንን መቀላቀል (Join) አለብዎት። ቻናሉን ከለቀቁ (Unjoin) አፑ ይዘጋል።
             </p>
             <div id="channel-list-container" style="margin-bottom: 14px;">
-                <a href="https://t.me/true_games_official" target="_blank" class="btn-primary" style="display:block; text-decoration:none; margin-bottom:10px;">
-                    <i class="fa-solid fa-paper-plane"></i> Join @true_games_official
+                <a id="official-channel-link" href="https://t.me/true_games_official" target="_blank" class="btn-primary" style="display:block; text-decoration:none; margin-bottom:10px;">
+                    <i class="fa-solid fa-paper-plane"></i> Join <span id="official-channel-label">@true_games_official</span>
                 </a>
             </div>
             <button onclick="verifyChannelMembership()" class="btn-secondary" style="width:100%; border-color: var(--primary); color: var(--primary);">
@@ -967,13 +967,13 @@
         </div>
     </div>
 
-    <!-- Standalone Timer Pill (Visible when user left/re-entered app with an active deposit timer; disappears when cancelled) -->
+    <!-- Standalone Timer Pill -->
     <div id="standalone-timer-pill" onclick="openPendingModal()">
         <span>⏱ Deposit Timer: <strong id="pill-pending-timer">30:00</strong></span>
         <span style="text-decoration:underline;">Open</span>
     </div>
 
-    <!-- Admin Floating Button (Visible ONLY to Owners & Added Admins) -->
+    <!-- Admin Floating Button -->
     <button id="admin-trigger-btn" onclick="switchPage('admin')">
         <i class="fa-solid fa-shield-halved"></i> ADMIN PANEL (OWNER CONTROL)
     </button>
@@ -1065,7 +1065,7 @@
         </div>
         <input type="text" id="game-search-input" class="form-input" placeholder="🔍 Find a Game..." oninput="searchGames()">
 
-        <!-- Games Grid (Each Game has its Own Individual Full-Bleed Logo Support) -->
+        <!-- Games Grid -->
         <div class="games-grid" id="games-list-grid">
             <div class="game-card" data-game-key="aviator" data-cat="hot crash popular" data-name="aviator" style="background:linear-gradient(180deg, #5c121b 0%, var(--card-bg) 100%);" onclick="openGame('Aviator')">
                 <img class="game-card-bg-img" src="" alt="Aviator">
@@ -1549,9 +1549,9 @@
             <input type="number" id="admin-first-dep-bonus" class="form-input" value="25">
             <button class="btn-secondary" style="width:100%; margin-bottom:14px;" onclick="saveBonusSettings()">Update Deposit Bonus</button>
 
-            <h4 style="margin-bottom:8px;">Add Mandatory Channel</h4>
-            <input type="text" id="admin-new-channel" class="form-input" placeholder="https://t.me/your_channel">
-            <button class="btn-secondary" style="width:100%;" onclick="addMandatoryChannel()">+ Add Channel</button>
+            <h4 style="margin-bottom:8px;">Set / Add Mandatory Channel</h4>
+            <input type="text" id="admin-new-channel" class="form-input" placeholder="@channel_username or https://t.me/channel">
+            <button class="btn-secondary" style="width:100%;" onclick="addMandatoryChannel()">+ Set & Add Channel</button>
         </div>
 
         <!-- 6. Pre-Entry Splash Logo, Inside-App Header Logo Add/Edit/Delete & Bank Logos -->
@@ -1667,7 +1667,7 @@
         </div>
     </div>
 
-    <!-- Bottom Navigation Bar (Casino, Promotions, Deposit, Invite, Profile) -->
+    <!-- Bottom Navigation Bar -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchPage('home', this)">
             <i class="fa-solid fa-layer-group"></i>
@@ -1695,13 +1695,22 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        // Owner IDs & Support ID (8319043148)
         const OWNER_IDS = [8319043148, 8797798511];
         const SUPPORT_ID = "8319043148";
         const BOT_TOKEN = "9110388780:AAGgy6NnYg1po0C8g4YGWtEKyPEHOurOWBs";
-        const OFFICIAL_CHANNEL = "@true_games_official";
 
-        // Web Audio Sound Effects (Win & Loss/Crash)
+        function normalizeChannelChatId(raw) {
+            const val = (raw || "").trim();
+            if (!val) return "@true_games_official";
+            const cleaned = val
+                .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "")
+                .replace(/^@+/, "")
+                .split("/")[0]
+                .split("?")[0];
+            if (/^-?\d+$/.test(cleaned)) return cleaned;
+            return "@" + cleaned;
+        }
+
         function playGameSound(isWin) {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1730,7 +1739,6 @@
             } catch (e) {}
         }
 
-        // User State
         let currentUser = {
             id: tg.initDataUnsafe?.user?.id || 8319043148,
             name: tg.initDataUnsafe?.user?.first_name || "Player",
@@ -1741,11 +1749,11 @@
             shamoLastClaimTs: parseInt(localStorage.getItem('tg_shamo_claim_ts') || '0', 10)
         };
 
-        // App Config State
         let appConfig = {
             welcomeBonus: 10,
             firstDepPercent: 25,
             forcedCrash: null,
+            officialChannel: normalizeChannelChatId(localStorage.getItem('tg_official_channel') || '@true_games_official'),
             entryLogoUrl: localStorage.getItem('tg_entry_logo') || '',
             headerLogoUrl: localStorage.getItem('tg_header_logo') || '',
             gameLogos: JSON.parse(localStorage.getItem('tg_game_logos') || '{}'),
@@ -1758,7 +1766,16 @@
             shamoMinutes: parseInt(localStorage.getItem('tg_shamo_minutes') || '1440', 10)
         };
 
-        // Persistent Deposit Timer State (30 mins = 1800s)
+        function applyOfficialChannelUI() {
+            const ch = appConfig.officialChannel;
+            const handle = ch.replace(/^@/, "");
+            const href = /^-?\d+$/.test(ch) ? `https://t.me/${ch}` : `https://t.me/${handle}`;
+            const linkEl = document.getElementById('official-channel-link');
+            const labelEl = document.getElementById('official-channel-label');
+            if (linkEl) linkEl.href = href;
+            if (labelEl) labelEl.innerText = ch;
+        }
+
         const THIRTY_MIN_SECONDS = 30 * 60;
         let depositTimerSec = parseInt(localStorage.getItem('tg_dep_timer_sec') || '0', 10);
         let depositTimerActive = localStorage.getItem('tg_dep_timer_active') === 'true';
@@ -1785,7 +1802,6 @@
             return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        // Apply Full-Bleed Edge-to-Edge Logo to ONE Specific Game
         function applyLogoToSingleGame(gameKey, logoUrl) {
             const key = gameKey.toLowerCase();
             const card = document.querySelector(`.game-card[data-game-key="${key}"]`);
@@ -1850,7 +1866,6 @@
             if (prevVal) sel.value = prevVal;
         }
 
-        // Timer that survives leaving Mini App and clears completely on Cancel
         function startDepositTimer(resetTo30Min = false) {
             if (resetTo30Min) {
                 depositTimerSec = THIRTY_MIN_SECONDS;
@@ -1923,7 +1938,6 @@
             document.getElementById('deposit-verify-result').style.display = 'none';
         }
 
-        // Profile Activity Ledger
         function addProfileActivity(title, subtitle, amountStr, status) {
             const item = {
                 id: 'ACT' + Date.now() + Math.floor(Math.random() * 99),
@@ -1992,11 +2006,11 @@
             list.innerHTML = baseWelcomeHtml + dynamicHtml;
         }
 
-        // Initialize App
         window.onload = () => {
             document.getElementById('prof-name').innerText = currentUser.name;
             document.getElementById('prof-id').innerText = "ID: " + currentUser.id;
             document.getElementById('shamo-reward-label').innerText = `+${appConfig.shamoAmount} ETB`;
+            applyOfficialChannelUI();
             updateSpainFreeUI();
             refreshBalanceUI();
             syncAllLogosAndGames();
@@ -2036,7 +2050,6 @@
             }, 1000);
         }
 
-        // Real-Time Telegram Bot API Channel Membership Check
         async function checkChannelMembershipOnEntry() {
             const isVerified = await fetchTelegramMemberStatus(currentUser.id);
             if (!isVerified) {
@@ -2062,15 +2075,16 @@
                 }, 1000);
             } else {
                 statusBox.className = 'alert-msg alert-error';
-                statusBox.innerHTML = '❌ You have not joined @true_games_official yet! Please join first.';
+                statusBox.innerHTML = `❌ You have not joined ${appConfig.officialChannel} yet! Please join first.`;
             }
         }
 
         async function fetchTelegramMemberStatus(userId) {
             try {
-                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${OFFICIAL_CHANNEL}&user_id=${userId}`);
+                const chatId = encodeURIComponent(appConfig.officialChannel);
+                const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${chatId}&user_id=${userId}`);
                 const data = await res.json();
-                if (data.ok) {
+                if (data.ok && data.result) {
                     const status = data.result.status;
                     return ['member', 'administrator', 'creator'].includes(status);
                 }
@@ -2087,7 +2101,6 @@
             }
         });
 
-        // Navigation: Pending modal when leaving active deposit step
         function switchPage(pageId, navEl) {
             const onDepositStep2 = document.getElementById('deposit-step-2').style.display === 'block';
             if (onDepositStep2 && pageId !== 'deposit' && depositTimerActive) {
@@ -2176,7 +2189,6 @@
             document.getElementById('promo-content-history').style.display = isPromos ? 'none' : 'block';
         }
 
-        // Shamo Claim by Code (Admin Configurable Code, Amount & Minutes)
         function claimShamoByCode() {
             const enteredCode = document.getElementById('shamo-code-input').value.trim();
             const msgBox = document.getElementById('shamo-claim-msg');
@@ -2206,7 +2218,6 @@
             document.getElementById('shamo-code-input').value = '';
         }
 
-        // Support Direct to 8319043148
         function openSupport() {
             tg.openTelegramLink(`tg://user?id=${SUPPORT_ID}`);
         }
@@ -2218,7 +2229,6 @@
             document.getElementById('profile-total-bal').innerText = "ETB " + currentUser.balance.toFixed(2);
         }
 
-        // Game Filter & Search
         function filterGames(category, el) {
             document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
             el.classList.add('active');
@@ -3036,11 +3046,18 @@
         }
 
         function addMandatoryChannel() {
-            const ch = document.getElementById('admin-new-channel').value.trim();
-            if (!ch) return;
+            const raw = document.getElementById('admin-new-channel').value.trim();
+            if (!raw) return;
+            const normalized = normalizeChannelChatId(raw);
+            appConfig.officialChannel = normalized;
+            localStorage.setItem('tg_official_channel', normalized);
+            applyOfficialChannelUI();
+            const handle = normalized.replace(/^@/, "");
+            const href = /^-?\d+$/.test(normalized) ? `https://t.me/${normalized}` : `https://t.me/${handle}`;
             const container = document.getElementById('channel-list-container');
-            container.innerHTML += `<a href="${ch}" target="_blank" class="btn-primary" style="display:block; text-decoration:none; margin-bottom:10px;">Join ${ch}</a>`;
-            alert("✅ Channel added to join gate!");
+            container.innerHTML = `<a id="official-channel-link" href="${href}" target="_blank" class="btn-primary" style="display:block; text-decoration:none; margin-bottom:10px;"><i class="fa-solid fa-paper-plane"></i> Join <span id="official-channel-label">${normalized}</span></a>`;
+            document.getElementById('admin-new-channel').value = '';
+            alert(`✅ Mandatory channel updated to ${normalized}!`);
         }
 
         function addNewDepositMethod() {
