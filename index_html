@@ -52,14 +52,14 @@
         }
 
         .spinning-logo {
-            font-size: 2.1rem;
+            font-size: 2rem;
             font-weight: 900;
             letter-spacing: 2px;
             text-transform: uppercase;
             color: #fff;
             text-shadow: 0 0 15px #17d466, 0 0 32px #0ea64e, 3px 3px 0px #074722;
             animation: spin3D 3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-            padding: 20px 26px;
+            padding: 20px 24px;
             border: 3px solid #17d466;
             border-radius: 20px;
             background: rgba(23, 212, 102, 0.14);
@@ -70,8 +70,8 @@
         }
 
         .spinning-logo img {
-            width: 52px;
-            height: 52px;
+            width: 54px;
+            height: 54px;
             border-radius: 12px;
             object-fit: cover;
         }
@@ -197,7 +197,7 @@
             cursor: pointer;
         }
 
-        /* Mini Floating Pending Timer Pill (Stays when leaving Mini App or switching tabs) */
+        /* Standalone Floating Pending Timer Pill (Only when user left mini app / switched tab; disappears on Cancel) */
         #floating-pending-pill {
             display: none;
             margin: 8px 14px 0;
@@ -212,22 +212,6 @@
             justify-content: space-between;
             gap: 8px;
             cursor: pointer;
-        }
-
-        /* Red Warning Banner when No Transaction is Entered & Timer Active */
-        #no-tx-warning-banner {
-            display: none;
-            margin: 8px 14px 0;
-            padding: 10px 12px;
-            border-radius: 12px;
-            background: rgba(255, 23, 68, 0.16);
-            border: 1px solid #ff1744;
-            color: #ff5252;
-            font-size: 0.82rem;
-            font-weight: 800;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
         }
 
         /* Admin Floating Button */
@@ -984,22 +968,13 @@
         </div>
     </div>
 
-    <!-- Persistent Pending Pill (Stays when leaving mini app or switching pages) -->
+    <!-- Persistent Pending Pill (Stays when leaving mini app or switching pages; removed when cancelled) -->
     <div id="floating-pending-pill" onclick="openPendingModal()">
         <span>● Pending Deposit Timer: <strong id="pill-pending-timer">30:00</strong></span>
         <span style="text-decoration:underline;">Open</span>
     </div>
 
-    <!-- Red Warning Banner when No Transaction is Entered & Timer Active -->
-    <div id="no-tx-warning-banner">
-        <div>
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span id="home-no-tx-text">20 Min left to enter Transaction!</span>
-        </div>
-        <button onclick="openPendingModal()" style="background:#ff1744; color:#fff; border:none; padding:5px 9px; border-radius:8px; font-size:0.72rem; font-weight:800; cursor:pointer;">Open</button>
-    </div>
-
-    <!-- Admin Panel Button (Visible ONLY to Owners & Added Admins) -->
+    <!-- Admin Floating Button (Visible ONLY to Owners & Added Admins) -->
     <button id="admin-trigger-btn" onclick="switchPage('admin')">
         <i class="fa-solid fa-shield-halved"></i> ADMIN PANEL (OWNER CONTROL)
     </button>
@@ -1141,7 +1116,7 @@
         </div>
     </div>
 
-    <!-- ================= PROMOTIONS & SHAMO PAGE (With Code Input + Admin Configurable Code/Amount/Minutes) ================= -->
+    <!-- ================= PROMOTIONS & SHAMO PAGE ================= -->
     <div id="page-promotions" class="page-section">
         <h2 style="margin-bottom:3px;">PROMOTIONS & SHAMO</h2>
         <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:14px;">Get rewards for playing games</p>
@@ -1158,7 +1133,7 @@
                     <span style="font-size:0.75rem; color:var(--primary); font-weight:800;" id="shamo-reward-label">+15 ETB</span>
                 </div>
                 <h3 style="font-size:1rem; margin-bottom:4px;">Shamo Reward Code</h3>
-                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Enter the active Shamo code set by Admin to claim your reward.</p>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Enter the Shamo code set by Admin to claim your reward.</p>
                 <input type="text" id="shamo-code-input" class="form-input" placeholder="Enter Shamo code...">
                 <button class="btn-primary" onclick="claimShamoByCode()">Claim Shamo Code</button>
                 <div id="shamo-claim-msg" class="alert-msg"></div>
@@ -1203,7 +1178,7 @@
         </div>
     </div>
 
-    <!-- ================= DEPOSIT MONEY PAGE (Telebirr & CBE Only + Continuous Timer + Continue->Deposit) ================= -->
+    <!-- ================= DEPOSIT MONEY PAGE ================= -->
     <div id="page-deposit" class="page-section">
         <h2 style="margin-bottom:3px;"><i class="fa-solid fa-wallet" style="color:var(--primary);"></i> Deposit Money</h2>
         <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">Amount (ETB) * <span style="color:#9db2a5;">(50 - 10000 ብር)</span></p>
@@ -1634,7 +1609,7 @@
         </div>
     </div>
 
-    <!-- ================= PLAYABLE SPAIN GAME MODAL (3 Free for New Users + Exact Probability Table + Sound) ================= -->
+    <!-- ================= PLAYABLE SPAIN GAME MODAL ================= -->
     <div id="spain-game-modal">
         <div style="display:flex; justify-content:space-between; align-items:center;">
             <h3>🔥 Spain Game</h3>
@@ -1874,7 +1849,7 @@
             if (prevVal) sel.value = prevVal;
         }
 
-        // Continuous Timer (Persists even when leaving Mini App)
+        // Continuous Timer (Persists even when leaving Mini App; disappears when cancelled)
         function startDepositTimer(resetTo30Min = false) {
             if (resetTo30Min) {
                 depositTimerSec = THIRTY_MIN_SECONDS;
@@ -1915,7 +1890,6 @@
             localStorage.setItem('tg_dep_timer_active', 'false');
             localStorage.setItem('tg_dep_timer_sec', '0');
             if (depositTimerInterval) clearInterval(depositTimerInterval);
-            document.getElementById('no-tx-warning-banner').style.display = 'none';
             document.getElementById('floating-pending-pill').style.display = 'none';
         }
 
@@ -1933,15 +1907,6 @@
                 pillTime.innerText = formatted;
             } else {
                 pill.style.display = 'none';
-            }
-
-            const banner = document.getElementById('no-tx-warning-banner');
-            const bannerText = document.getElementById('home-no-tx-text');
-            if (depositTimerActive && depositTimerSec <= 1200 && depositTimerSec > 0) {
-                banner.style.display = 'flex';
-                bannerText.innerText = `⚠️ No Transaction Entered! ${formatted} left before Failed`;
-            } else {
-                banner.style.display = 'none';
             }
         }
 
@@ -2263,7 +2228,7 @@
             });
         }
 
-        // ================= SPAIN GAME ENGINE (3 Free for New Users + Exact Probability Table + Sound) =================
+        // ================= SPAIN GAME ENGINE =================
         function openSpainGame() {
             updateSpainFreeUI();
             document.getElementById('spain-game-modal').style.display = 'flex';
@@ -2283,8 +2248,6 @@
         }
 
         function pickSpainOutcome() {
-            // Exact weights:
-            // Free/0: 99%, 1 spain: 99%, 5birr: 3%, 15birr: 2%, 50birr: 1%, 100birr: 1%, 200birr: 1%, 500birr: 0.1%, 1000birr: 0.2%, 5000birr: 0.2%, 10000birr: 0.01%
             const pool = [
                 { label: "Free / 0", type: "free_zero", reward: 0, weight: 99.0 },
                 { label: "1 Spain", type: "free_spain", reward: 0, weight: 99.0 },
@@ -2354,7 +2317,7 @@
             }
         }
 
-        // ================= DEPOSIT + CONTINUOUS TIMER + 8-RULE SMS VERIFICATION =================
+        // ================= DEPOSIT + CONTINUOUS TIMER + SMS VERIFICATION =================
         function setDepositPreset(val, el) {
             document.getElementById('deposit-amount-input').value = val;
             document.querySelectorAll('#dep-preset-row .preset-chip').forEach(c => c.classList.remove('active'));
