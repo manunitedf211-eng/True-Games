@@ -223,7 +223,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Full-Bleed Edge-to-Edge Banner (Shows ONLY pure logo when logo is added) */
+        /* Full-Bleed Edge-to-Edge Banner (Clean Logo Only when Logo Added) */
         .arena-graph-card {
             background: radial-gradient(circle at bottom left, #124225 0%, #07120b 80%);
             border-radius: 16px;
@@ -262,6 +262,12 @@
             pointer-events: none;
         }
 
+        .arena-graph-card.has-logo-only .arena-scrim-overlay,
+        .arena-graph-card.has-logo-only #arena-live-canvas,
+        .arena-graph-card.has-logo-only #arena-default-odd-box {
+            display: none !important;
+        }
+
         #arena-live-canvas {
             position: absolute;
             inset: 0;
@@ -271,30 +277,11 @@
             pointer-events: none;
         }
 
-        /* When custom banner logo is added, completely hide odd multiplier, graph, and text overlay */
-        .arena-graph-card.logo-only-mode {
-            padding: 0;
-            border-color: rgba(255, 255, 255, 0.14);
-        }
-
-        .arena-graph-card.logo-only-mode .arena-scrim-overlay,
-        .arena-graph-card.logo-only-mode #arena-live-canvas,
-        .arena-graph-card.logo-only-mode #arena-default-text-block {
-            display: none !important;
-        }
-
-        .arena-graph-card.logo-only-mode .arena-graph-content {
-            position: absolute;
-            bottom: 10px;
-            right: 12px;
-            width: auto;
-            justify-content: flex-end;
-        }
-
         .arena-graph-content {
             position: relative;
             z-index: 4;
             width: 100%;
+            height: 100%;
             display: flex;
             align-items: flex-end;
             justify-content: space-between;
@@ -314,6 +301,7 @@
             align-items: center;
             gap: 6px;
             z-index: 5;
+            margin-left: auto;
         }
 
         .arena-carousel-controls.active {
@@ -1034,13 +1022,13 @@
 
     <!-- ================= CASINO / HOME PAGE ================= -->
     <div id="page-home" class="page-section active">
-        <!-- Full-Bleed Edge-to-Edge Banner (Pure Logo Only when Logo is Added) -->
+        <!-- Full-Bleed Banner (When Logo Added, Odd & Graph Hide Completely) -->
         <div class="arena-graph-card" id="arena-graph-card" onclick="handleArenaCardTap()">
             <img class="arena-full-bg-logo" id="arena-full-bg-logo-img" src="" alt="Arena Logo">
             <div class="arena-scrim-overlay"></div>
             <canvas id="arena-live-canvas"></canvas>
             <div class="arena-graph-content">
-                <div id="arena-default-text-block">
+                <div id="arena-default-odd-box">
                     <span class="hero-tag" id="first-dep-banner-tag">LIVE CRASH GRAPH • +25% FIRST DEPOSIT</span>
                     <div class="arena-mult-display" id="arena-hero-mult">2.00x</div>
                     <p style="font-size:0.78rem; color:#e2f5ea; margin-top:4px; text-shadow:0 1px 4px rgba(0,0,0,0.9);">Tap to launch live multiplier arena</p>
@@ -1162,7 +1150,8 @@
                     <i class="fa-solid fa-headset"></i>
                 </div>
                 <div>
-                    <div style="font-weight:800; font-size:0.95rem;">Support</div>
+                    <div style="font-weight:800; font-size:0.9rem;">Support</div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">Tap to open direct Telegram chat</div>
                 </div>
             </div>
             <i class="fa-solid fa-arrow-right" style="color:var(--text-muted);"></i>
@@ -1239,41 +1228,44 @@
         </div>
     </div>
 
-    <!-- ================= INVITE PAGE (CLEAN INVITE LINK ONLY, NO REFERRALS) ================= -->
+    <!-- ================= INVITE PAGE (CLEAN INVITE LINK ONLY, NO BONUS/COUNTERS) ================= -->
     <div id="page-invite" class="page-section">
         <div class="deposit-box" style="background:linear-gradient(135deg, #0d2e1b 0%, var(--card-bg) 100%); margin-bottom:12px;">
             <h2 style="font-size:1.25rem; margin-bottom:6px;">Invite Friends</h2>
-            <p style="font-size:0.82rem; color:#c8ebd6; margin-bottom:12px;">Share your personal invite link with your friends so they can join True Games.</p>
+            <p style="font-size:0.8rem; color:#c8ebd6; margin-bottom:12px;">Share your personal invite link with friends so they can join True Games.</p>
             <div class="copy-box" style="margin-bottom:12px;">
-                <div style="font-size:0.8rem; color:#e2f5ea; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="invite-link-display">https://t.me/TrueGamesBot?start=8319043148</div>
-                <button class="btn-secondary" style="padding:7px 11px; font-size:0.78rem; flex-shrink:0;" onclick="copyRefLink()"><i class="fa-regular fa-copy"></i> Copy</button>
+                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:0.78rem; color:var(--primary); font-weight:700; padding-right:8px;" id="user-invite-link-text">
+                    https://t.me/TrueGamesBot?start=user
+                </div>
+                <button class="btn-primary" style="width:auto; padding:7px 12px; font-size:0.78rem;" onclick="copyRefLink()">
+                    <i class="fa-regular fa-copy"></i> Copy
+                </button>
             </div>
-            <div style="display:flex; gap:8px;">
-                <button class="btn-primary" style="flex:1;" onclick="shareInviteToTelegram()"><i class="fa-solid fa-share-nodes"></i> Invite friends</button>
-                <button class="btn-secondary" style="padding:0 14px;" onclick="copyRefLink()"><i class="fa-regular fa-copy"></i></button>
-            </div>
+            <button class="btn-primary" onclick="shareInviteLink()"><i class="fa-solid fa-share-nodes"></i> Invite Friends</button>
         </div>
 
         <div class="partner-banner">
             <div style="font-size:0.68rem; font-weight:900; letter-spacing:0.8px; opacity:0.85;">TRUE PARTNERS</div>
             <h3 style="font-size:1.15rem; font-weight:900; margin:4px 0;">Become a True Partner</h3>
-            <p style="font-size:0.78rem; margin-bottom:10px; font-weight:600;">Grow your community and connect with True Games support.</p>
+            <p style="font-size:0.78rem; margin-bottom:10px; font-weight:600;">Grow your community and connect with True Games.</p>
             <button onclick="openSupport()" style="background:#141715; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer;">
-                Become a partner <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                Contact Support <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </button>
         </div>
     </div>
 
-    <!-- ================= STANDALONE WITHDRAW PAGE (PER-BANK DIGIT VALIDATION) ================= -->
+    <!-- ================= DEDICATED WITHDRAW PAGE (STANDALONE WITH BANK DIGIT VALIDATION) ================= -->
     <div id="page-withdraw" class="page-section">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-            <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--primary);"></i> Withdraw</h2>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <h2><i class="fa-solid fa-money-bill-transfer" style="color:var(--primary);"></i> Withdraw Funds</h2>
             <button class="btn-secondary" style="padding:6px 12px; font-size:0.78rem;" onclick="switchPage('profile')">← Back</button>
         </div>
 
         <div class="deposit-box">
-            <div style="display:inline-flex; align-items:center; gap:6px; background:#0d2618; border:1px solid #1b5233; color:var(--primary); padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:800; margin-bottom:10px;">
-                <i class="fa-solid fa-wallet"></i> Available: <span id="withdraw-avail-bal">ETB 10.00</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:inline-flex; align-items:center; gap:6px; background:#0d2618; border:1px solid #1b5233; color:var(--primary); padding:6px 12px; border-radius:20px; font-size:0.8rem; font-weight:800;">
+                    <i class="fa-solid fa-wallet"></i> Available: <span id="withdraw-avail-bal">ETB 10.00</span>
+                </div>
             </div>
 
             <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:8px;">Amount (ETB) * <span style="color:#9db2a5;">(300 - 10000 ብር)</span></p>
@@ -1287,46 +1279,72 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <label style="font-size:0.82rem; font-weight:700; color:#e2ede6;">Select Withdrawal Method</label>
-                <span style="color:#f5c84c; font-size:0.75rem; font-weight:800;" id="wd-digit-hint">10 digits (09... / 07...)</span>
+                <label style="font-size:0.82rem; font-weight:700; color:#e2ede6;">Select Withdrawal Bank / Wallet</label>
             </div>
 
             <div class="bank-grid" id="withdraw-banks-grid">
                 <div class="bank-option selected" data-bank-key="telebirr" onclick="selectWithdrawBank('Telebirr', this)">
                     <div class="bank-logo-box logo-telebirr">TB</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Telebirr</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Telebirr</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">10 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="m-pesa" onclick="selectWithdrawBank('M-Pesa', this)">
                     <div class="bank-logo-box logo-awash">MP</div>
-                    <div style="font-weight:700; font-size:0.85rem;">M-Pesa</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">M-Pesa</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">10 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="cbe" onclick="selectWithdrawBank('CBE', this)">
                     <div class="bank-logo-box logo-cbe">CBE</div>
-                    <div style="font-weight:700; font-size:0.85rem;">CBE</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">CBE</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">13 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="awash" onclick="selectWithdrawBank('Awash', this)">
                     <div class="bank-logo-box logo-awash">AW</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Awash</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Awash</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">14 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="abyssinia" onclick="selectWithdrawBank('Abyssinia', this)">
                     <div class="bank-logo-box logo-abyssinia">ABY</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Abyssinia</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Abyssinia</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">8-13 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="dashen" onclick="selectWithdrawBank('Dashen', this)">
                     <div class="bank-logo-box logo-dashen">DS</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Dashen</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Dashen</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">13 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="tsedey" onclick="selectWithdrawBank('Tsedey', this)">
                     <div class="bank-logo-box logo-tsedey">TS</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Tsedey</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Tsedey</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">13 digits</div>
+                    </div>
                 </div>
                 <div class="bank-option" data-bank-key="abay" onclick="selectWithdrawBank('Abay', this)">
                     <div class="bank-logo-box logo-abay">AB</div>
-                    <div style="font-weight:700; font-size:0.85rem;">Abay</div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.85rem;">Abay</div>
+                        <div style="font-size:0.65rem; color:var(--text-muted);">13 digits</div>
+                    </div>
                 </div>
             </div>
 
-            <input type="text" inputmode="numeric" id="wd-account-num" class="form-input" maxlength="10" placeholder="Enter 10-digit Telebirr number (e.g. 0912345678)">
+            <div id="wd-digit-hint" style="font-size:0.75rem; color:var(--primary); font-weight:700; margin-bottom:6px;">
+                Telebirr requires 10 digits (e.g. 0912345678)
+            </div>
+            <input type="tel" inputmode="numeric" id="wd-account-num" class="form-input" maxlength="10" placeholder="Enter 10-digit Telebirr number (09...)" oninput="sanitizeWithdrawDigits()">
             <input type="text" id="wd-account-name" class="form-input" placeholder="Enter account holder full name">
 
             <button class="btn-primary" onclick="submitWithdraw()">Request Withdrawal</button>
@@ -1516,15 +1534,15 @@
             <button class="btn-secondary" style="width:100%;" onclick="saveBonusSettings()">Update Deposit Bonus</button>
         </div>
 
-        <!-- 6. Full-Cover Banner Logos (Add / Cycle / Delete), Splash Logo, Header Logo & Bank Logos -->
+        <!-- 6. Full-Cover 2x Graph Arena Logos (Add / Cycle / Delete), Splash Logo, Header Logo & Bank Logos -->
         <div id="admin-tab-theme" class="admin-subpanel">
-            <h4 style="margin-bottom:8px;"><i class="fa-solid fa-image" style="color:var(--primary);"></i> Top Banner Full-Cover Logo (Add / Delete)</h4>
+            <h4 style="margin-bottom:8px;"><i class="fa-solid fa-chart-line" style="color:var(--primary);"></i> 2x Graph Full-Cover Logo (Add / Delete)</h4>
             <input type="file" id="admin-arena-logo-file" accept="image/*" class="form-input" onchange="previewArenaLogo(this)">
             <div id="arena-logo-preview-box" class="logo-preview-chip">
                 <img id="arena-logo-preview-img" src="" alt="">
-                <span id="arena-logo-preview-status" style="font-size:0.76rem; color:var(--primary); font-weight:700;">New banner logo ready</span>
+                <span id="arena-logo-preview-status" style="font-size:0.76rem; color:var(--primary); font-weight:700;">New arena logo ready</span>
             </div>
-            <div id="arena-logos-admin-info" style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px;">0 banner logos saved</div>
+            <div id="arena-logos-admin-info" style="font-size:0.74rem; color:var(--text-muted); margin-bottom:8px;">0 arena logos saved</div>
             <div style="display:flex; gap:8px; margin-bottom:16px;">
                 <button class="btn-primary" onclick="applyArenaGraphLogo()">+ Add Full-Cover Logo</button>
                 <button class="btn-secondary" style="border-color:#ff3b5c; color:#ff6b84;" onclick="deleteArenaGraphLogo()">Delete Active</button>
@@ -1648,22 +1666,20 @@
         const OWNER_IDS = [8319043148, 8797798511];
         const SUPPORT_USERNAME = "aman_orginall_1";
 
-        // Unique per-account isolation key so every multi-account has completely separate wallet, history, & timers
-        const ACTIVE_UID = String(tg.initDataUnsafe?.user?.id || 8319043148);
-        const USER_STATE_KEY = `tg_user_isolated_v3_${ACTIVE_UID}`;
-        const GLOBAL_CONFIG_KEY = "tg_global_config_v3";
+        // Unique per-account isolation key so multi-accounts never share user balance/history
+        const ACTIVE_TG_USER = tg.initDataUnsafe?.user || {};
+        const ACTIVE_UID = ACTIVE_TG_USER.id || (() => {
+            let guestId = sessionStorage.getItem('tg_guest_session_uid');
+            if (!guestId) {
+                guestId = String(Math.floor(100000000 + Math.random() * 900000000));
+                sessionStorage.setItem('tg_guest_session_uid', guestId);
+            }
+            return Number(guestId);
+        })();
+        const ACTIVE_UNAME = [ACTIVE_TG_USER.first_name, ACTIVE_TG_USER.last_name].filter(Boolean).join(' ') || ACTIVE_TG_USER.username || `Player_${String(ACTIVE_UID).slice(-4)}`;
 
-        // Per-bank account number validation rules (exact digit lengths for Ethiopian banks/wallets)
-        const BANK_DIGIT_RULES = {
-            'Telebirr': { digits: 10, prefix: ['09', '07'], label: '10-digit Telebirr phone number (09... or 07...)', example: '0912345678' },
-            'M-Pesa':   { digits: 10, prefix: ['07', '09'], label: '10-digit M-Pesa phone number (07... or 09...)', example: '0712345678' },
-            'CBE':      { digits: 13, prefix: ['1000'],     label: '13-digit CBE account number (starts with 1000)', example: '1000123456789' },
-            'Awash':    { digits: 14, prefix: null,         label: '14-digit Awash Bank account number', example: '01320123456789' },
-            'Abyssinia':{ digits: 8,  prefix: null,         label: '8-digit Bank of Abyssinia account number', example: '12345678' },
-            'Dashen':   { digits: 13, prefix: null,         label: '13-digit Dashen Bank account number', example: '5012345678901' },
-            'Tsedey':   { digits: 13, prefix: null,         label: '13-digit Tsedey Bank account number', example: '1012345678901' },
-            'Abay':     { digits: 13, prefix: null,         label: '13-digit Abay Bank account number', example: '1212345678901' }
-        };
+        const GLOBAL_CONFIG_KEY = "tg_global_config_v3";
+        const USER_STATE_KEY = `tg_user_state_v3_${ACTIVE_UID}`;
 
         function notifyUser(msg, isSuccess = true) {
             const banner = document.getElementById('admin-status-banner');
@@ -1680,7 +1696,7 @@
             } catch (e) {}
         }
 
-        // ================= MULTI-LAYER ISOLATED PERSISTENCE =================
+        // ================= ROCK-SOLID MULTI-LAYER PERSISTENCE =================
         let idbInstance = null;
         const memoryFallback = {};
 
@@ -1689,7 +1705,7 @@
                 if (idbInstance) return resolve(idbInstance);
                 if (!window.indexedDB) return resolve(null);
                 try {
-                    const req = indexedDB.open('TrueGamesPersistentDB_v3', 1);
+                    const req = indexedDB.open('TrueGamesPersistentDB', 3);
                     req.onupgradeneeded = (e) => {
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains('kv')) {
@@ -1750,6 +1766,13 @@
             try { sessionStorage.setItem(key, value); } catch (e) {}
             writeToIDB(key, value);
             return true;
+        }
+
+        function safeRemoveStorage(key) {
+            delete memoryFallback[key];
+            try { localStorage.removeItem(key); } catch (e) {}
+            try { sessionStorage.removeItem(key); } catch (e) {}
+            writeToIDB(key, null);
         }
 
         function readSyncStorage(key, fallback = null) {
@@ -1831,74 +1854,87 @@
             { game: 'Mines Pro', amount: 'Br 43.5k', user: 'irrele****' }
         ];
 
-        // Each multi-account gets its own fresh, isolated user object keyed strictly by ACTIVE_UID
-        function createDefaultUserState() {
-            const firstName = tg.initDataUnsafe?.user?.first_name || `Player_${ACTIVE_UID.slice(-4)}`;
-            return {
-                id: Number(ACTIVE_UID),
-                name: firstName,
-                balance: 10.00,
-                firstDepositDone: false,
-                usedTxIds: [],
-                shamoLastClaimTs: 0,
-                profileActivities: [],
-                depositTimerSec: 0,
-                depositTimerActive: false,
-                leftMiniAppWhilePending: false
-            };
-        }
-
-        const savedUserBoot = safeJsonParse(readSyncStorage(USER_STATE_KEY, null), null);
-        let currentUser = savedUserBoot ? { ...createDefaultUserState(), ...savedUserBoot, id: Number(ACTIVE_UID) } : createDefaultUserState();
-
-        const savedCfgBoot = safeJsonParse(readSyncStorage(GLOBAL_CONFIG_KEY, null), null);
-        let appConfig = {
-            appName: 'True Games',
-            badgeText: 'TG',
-            arenaColor: '#060907',
-            firstDepPercent: 25,
-            forcedCrash: null,
-            arenaLogos: [],
-            arenaLogoIndex: 0,
-            entryLogoUrl: '',
-            headerLogoUrl: '',
-            gameLogos: {},
-            gameInjectors: {},
-            bankLogos: {},
-            gamesList: DEFAULT_GAMES,
-            depBanksList: DEFAULT_DEP_BANKS,
-            bigWins: INITIAL_BIG_WINS,
-            broadcast: null,
-            withdrawRequests: [],
-            subAdmins: [],
-            shamoCode: 'SHAMO2026',
-            shamoAmount: 15,
-            shamoMinutes: 1440,
-            ...(savedCfgBoot || {})
+        // Per-User Isolated State (Multi-Account Safe)
+        const savedUserInit = safeJsonParse(readSyncStorage(USER_STATE_KEY, 'null'), null);
+        let currentUser = {
+            id: ACTIVE_UID,
+            name: ACTIVE_UNAME,
+            balance: savedUserInit && typeof savedUserInit.balance === 'number' ? savedUserInit.balance : 10.00,
+            firstDepositDone: savedUserInit ? Boolean(savedUserInit.firstDepositDone) : false,
+            usedTxIds: savedUserInit && Array.isArray(savedUserInit.usedTxIds) ? savedUserInit.usedTxIds : [],
+            shamoLastClaimTs: savedUserInit ? (Number(savedUserInit.shamoLastClaimTs) || 0) : 0,
+            profileActivities: savedUserInit && Array.isArray(savedUserInit.profileActivities) ? savedUserInit.profileActivities : []
         };
 
-        async function persistAllStateNow() {
-            const userPayload = JSON.stringify({
+        // Shared Global App Configuration (Logos, Banks, Games, Admin Settings)
+        const savedGlobalInit = safeJsonParse(readSyncStorage(GLOBAL_CONFIG_KEY, 'null'), null);
+        let appConfig = {
+            appName: savedGlobalInit?.appName || readSyncStorage('tg_app_name', 'True Games'),
+            badgeText: savedGlobalInit?.badgeText || readSyncStorage('tg_badge_text', 'TG'),
+            arenaColor: savedGlobalInit?.arenaColor || readSyncStorage('tg_arena_color', '#060907'),
+            firstDepPercent: savedGlobalInit?.firstDepPercent ?? (parseFloat(readSyncStorage('tg_first_dep_pct', '25')) || 25),
+            forcedCrash: savedGlobalInit?.forcedCrash ?? (readSyncStorage('tg_forced_crash') ? parseFloat(readSyncStorage('tg_forced_crash')) : null),
+            arenaLogos: savedGlobalInit?.arenaLogos || safeJsonParse(readSyncStorage('tg_arena_logos', '[]'), []),
+            arenaLogoIndex: savedGlobalInit?.arenaLogoIndex ?? (parseInt(readSyncStorage('tg_arena_logo_idx', '0'), 10) || 0),
+            entryLogoUrl: savedGlobalInit?.entryLogoUrl ?? readSyncStorage('tg_entry_logo', ''),
+            headerLogoUrl: savedGlobalInit?.headerLogoUrl ?? readSyncStorage('tg_header_logo', ''),
+            gameLogos: savedGlobalInit?.gameLogos || safeJsonParse(readSyncStorage('tg_game_logos', '{}'), {}),
+            gameInjectors: savedGlobalInit?.gameInjectors || safeJsonParse(readSyncStorage('tg_game_injectors', '{}'), {}),
+            bankLogos: savedGlobalInit?.bankLogos || safeJsonParse(readSyncStorage('tg_bank_logos', '{}'), {}),
+            gamesList: savedGlobalInit?.gamesList || safeJsonParse(readSyncStorage('tg_games_list', 'null'), null) || DEFAULT_GAMES,
+            depBanksList: savedGlobalInit?.depBanksList || safeJsonParse(readSyncStorage('tg_dep_banks_list', 'null'), null) || DEFAULT_DEP_BANKS,
+            bigWins: savedGlobalInit?.bigWins || safeJsonParse(readSyncStorage('tg_big_wins', 'null'), null) || INITIAL_BIG_WINS,
+            broadcast: savedGlobalInit?.broadcast ?? safeJsonParse(readSyncStorage('tg_broadcast_data', 'null'), null),
+            withdrawRequests: savedGlobalInit?.withdrawRequests || safeJsonParse(readSyncStorage('tg_wd_requests', '[]'), []),
+            subAdmins: savedGlobalInit?.subAdmins || safeJsonParse(readSyncStorage('tg_sub_admins', '[]'), []),
+            knownUsers: savedGlobalInit?.knownUsers || [ACTIVE_UID],
+            shamoCode: savedGlobalInit?.shamoCode || readSyncStorage('tg_shamo_code', 'SHAMO2026'),
+            shamoAmount: savedGlobalInit?.shamoAmount ?? (parseFloat(readSyncStorage('tg_shamo_amount', '15')) || 15),
+            shamoMinutes: savedGlobalInit?.shamoMinutes ?? (parseInt(readSyncStorage('tg_shamo_minutes', '1440'), 10) || 1440)
+        };
+
+        if (!appConfig.knownUsers.includes(ACTIVE_UID)) {
+            appConfig.knownUsers.push(ACTIVE_UID);
+        }
+
+        function buildUserPayload() {
+            return JSON.stringify({
                 updatedAt: Date.now(),
-                ...currentUser,
-                id: Number(ACTIVE_UID)
+                id: ACTIVE_UID,
+                name: ACTIVE_UNAME,
+                balance: Number(currentUser.balance || 0),
+                firstDepositDone: Boolean(currentUser.firstDepositDone),
+                usedTxIds: currentUser.usedTxIds || [],
+                shamoLastClaimTs: currentUser.shamoLastClaimTs || 0,
+                profileActivities: currentUser.profileActivities || []
             });
-            const cfgPayload = JSON.stringify({
+        }
+
+        function buildGlobalPayload() {
+            return JSON.stringify({
                 updatedAt: Date.now(),
                 ...appConfig
             });
-            safeSaveStorage(USER_STATE_KEY, userPayload);
-            safeSaveStorage(GLOBAL_CONFIG_KEY, cfgPayload);
-            await writeToIDB(USER_STATE_KEY, userPayload);
-            await writeToIDB(GLOBAL_CONFIG_KEY, cfgPayload);
+        }
+
+        async function persistAllStateNow() {
+            const userJson = buildUserPayload();
+            const globalJson = buildGlobalPayload();
+
+            safeSaveStorage(USER_STATE_KEY, userJson);
+            safeSaveStorage(GLOBAL_CONFIG_KEY, globalJson);
+
+            await writeToIDB(USER_STATE_KEY, userJson);
+            await writeToIDB(GLOBAL_CONFIG_KEY, globalJson);
         }
 
         function reRenderAllViews() {
             document.getElementById('prof-name').innerText = currentUser.name;
-            document.getElementById('prof-id').innerText = "ID: " + ACTIVE_UID;
-            const invLink = `https://t.me/TrueGamesBot?start=${ACTIVE_UID}`;
-            const invEl = document.getElementById('invite-link-display');
-            if (invEl) invEl.innerText = invLink;
+            document.getElementById('prof-id').innerText = "ID: " + currentUser.id;
+            const invLinkEl = document.getElementById('user-invite-link-text');
+            if (invLinkEl) invLinkEl.innerText = `https://t.me/TrueGamesBot?start=${currentUser.id}`;
+            const usersCountEl = document.getElementById('stat-total-users');
+            if (usersCountEl) usersCountEl.innerText = String(appConfig.knownUsers.length || 1);
 
             refreshBalanceUI();
             renderGamesGrid();
@@ -1909,7 +1945,7 @@
             renderAdminWithdrawRequests();
             renderProfileActivities();
             renderSubAdminsList();
-            if (hasAdminAccess(ACTIVE_UID)) {
+            if (hasAdminAccess(currentUser.id)) {
                 document.getElementById('admin-trigger-btn').style.display = 'block';
             }
         }
@@ -1919,29 +1955,56 @@
             const syncUserRaw = readSyncStorage(USER_STATE_KEY, null);
             const uDb = safeJsonParse(dbUserRaw, null);
             const uSync = safeJsonParse(syncUserRaw, null);
-            const bestUser = (uDb && uSync)
-                ? ((uDb.updatedAt || 0) >= (uSync.updatedAt || 0) ? uDb : uSync)
-                : (uDb || uSync);
-            if (bestUser && String(bestUser.id) === ACTIVE_UID) {
-                currentUser = { ...createDefaultUserState(), ...bestUser, id: Number(ACTIVE_UID) };
+            const bestUser = (uDb && uSync) ? ((uDb.updatedAt || 0) >= (uSync.updatedAt || 0) ? uDb : uSync) : (uDb || uSync);
+
+            if (bestUser && Number(bestUser.id) === Number(ACTIVE_UID)) {
+                currentUser = {
+                    ...currentUser,
+                    id: ACTIVE_UID,
+                    name: ACTIVE_UNAME,
+                    balance: typeof bestUser.balance === 'number' ? bestUser.balance : currentUser.balance,
+                    firstDepositDone: Boolean(bestUser.firstDepositDone),
+                    usedTxIds: Array.isArray(bestUser.usedTxIds) ? bestUser.usedTxIds : currentUser.usedTxIds,
+                    shamoLastClaimTs: Number(bestUser.shamoLastClaimTs) || 0,
+                    profileActivities: Array.isArray(bestUser.profileActivities) ? bestUser.profileActivities : currentUser.profileActivities
+                };
             }
 
-            const dbCfgRaw = await readFromIDB(GLOBAL_CONFIG_KEY);
-            const syncCfgRaw = readSyncStorage(GLOBAL_CONFIG_KEY, null);
-            const cDb = safeJsonParse(dbCfgRaw, null);
-            const cSync = safeJsonParse(syncCfgRaw, null);
-            const bestCfg = (cDb && cSync)
-                ? ((cDb.updatedAt || 0) >= (cSync.updatedAt || 0) ? cDb : cSync)
-                : (cDb || cSync);
-            if (bestCfg) {
-                appConfig = { ...appConfig, ...bestCfg };
+            const dbGlobalRaw = await readFromIDB(GLOBAL_CONFIG_KEY);
+            const syncGlobalRaw = readSyncStorage(GLOBAL_CONFIG_KEY, null);
+            const gDb = safeJsonParse(dbGlobalRaw, null);
+            const gSync = safeJsonParse(syncGlobalRaw, null);
+            const bestGlobal = (gDb && gSync) ? ((gDb.updatedAt || 0) >= (gSync.updatedAt || 0) ? gDb : gSync) : (gDb || gSync);
+
+            if (bestGlobal && typeof bestGlobal === 'object') {
+                appConfig = {
+                    ...appConfig,
+                    ...bestGlobal,
+                    arenaLogos: Array.isArray(bestGlobal.arenaLogos) ? bestGlobal.arenaLogos : appConfig.arenaLogos,
+                    gameLogos: bestGlobal.gameLogos || appConfig.gameLogos,
+                    gameInjectors: bestGlobal.gameInjectors || appConfig.gameInjectors,
+                    bankLogos: bestGlobal.bankLogos || appConfig.bankLogos,
+                    gamesList: Array.isArray(bestGlobal.gamesList) ? bestGlobal.gamesList : appConfig.gamesList,
+                    depBanksList: Array.isArray(bestGlobal.depBanksList) ? bestGlobal.depBanksList : appConfig.depBanksList,
+                    bigWins: Array.isArray(bestGlobal.bigWins) ? bestGlobal.bigWins : appConfig.bigWins,
+                    withdrawRequests: Array.isArray(bestGlobal.withdrawRequests) ? bestGlobal.withdrawRequests : appConfig.withdrawRequests,
+                    subAdmins: Array.isArray(bestGlobal.subAdmins) ? bestGlobal.subAdmins : appConfig.subAdmins,
+                    knownUsers: Array.isArray(bestGlobal.knownUsers) ? bestGlobal.knownUsers : appConfig.knownUsers
+                };
+            }
+
+            if (!appConfig.knownUsers.includes(ACTIVE_UID)) {
+                appConfig.knownUsers.push(ACTIVE_UID);
             }
 
             reRenderAllViews();
         }
 
         const THIRTY_MIN_SECONDS = 30 * 60;
+        let depositTimerSec = parseInt(readSyncStorage(`tg_dep_timer_sec_${ACTIVE_UID}`, '0'), 10);
+        let depositTimerActive = readSyncStorage(`tg_dep_timer_active_${ACTIVE_UID}`, 'false') === 'true';
         let depositTimerInterval = null;
+        let leftMiniAppWhilePending = readSyncStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'false') === 'true';
 
         let pendingArenaLogoDataUrl = '';
         let pendingEntryLogoDataUrl = '';
@@ -1954,7 +2017,7 @@
 
         function hasAdminAccess(uid) {
             if (OWNER_IDS.includes(Number(uid))) return true;
-            return (appConfig.subAdmins || []).some(a => Number(a.id) === Number(uid));
+            return appConfig.subAdmins.some(a => Number(a.id) === Number(uid));
         }
 
         function formatMMSS(sec) {
@@ -2024,9 +2087,9 @@
         }
 
         async function recordRealWin(gameName, multValue, payoutAmount) {
-            const maskedId = ACTIVE_UID.length >= 6
-                ? `${ACTIVE_UID.slice(0, 4)}****${ACTIVE_UID.slice(-2)}`
-                : `ID****${ACTIVE_UID}`;
+            const maskedId = String(currentUser.id).length >= 6
+                ? `${String(currentUser.id).slice(0, 4)}****${String(currentUser.id).slice(-2)}`
+                : `ID****${currentUser.id}`;
             appConfig.bigWins.unshift({
                 game: `${gameName} • x${multValue.toFixed(2)}`,
                 amount: `Br ${payoutAmount.toFixed(2)}`,
@@ -2081,6 +2144,7 @@
             const key = bankKey.toLowerCase();
             if (!logoUrl) return;
             appConfig.bankLogos[key] = logoUrl;
+
             document.querySelectorAll(`.bank-option[data-bank-key="${key}"] .bank-logo-box`).forEach(box => {
                 box.innerHTML = `<img src="${logoUrl}" alt="${bankKey}">`;
             });
@@ -2099,7 +2163,9 @@
                 if (appConfig.arenaLogoIndex < 0) appConfig.arenaLogoIndex = total - 1;
                 imgEl.src = appConfig.arenaLogos[appConfig.arenaLogoIndex];
                 imgEl.classList.add('active');
-                cardEl.classList.add('logo-only-mode');
+                // Hide counting odd & graph overlay completely so only the logo displays cleanly
+                cardEl.classList.add('has-logo-only');
+
                 if (total > 1) {
                     controlsEl.classList.add('active');
                     counterEl.innerText = `${appConfig.arenaLogoIndex + 1}/${total}`;
@@ -2110,9 +2176,9 @@
             } else {
                 imgEl.src = '';
                 imgEl.classList.remove('active');
-                cardEl.classList.remove('logo-only-mode');
+                cardEl.classList.remove('has-logo-only');
                 controlsEl.classList.remove('active');
-                if (infoEl) infoEl.innerText = 'No full-cover banner logo saved yet';
+                if (infoEl) infoEl.innerText = 'No full-cover arena logo saved yet';
             }
         }
 
@@ -2198,7 +2264,7 @@
             refreshSelectedGameLogoBadge();
         }
 
-        // Live 2x Arena Graph on Home Screen (only drawn when no custom banner logo is added)
+        // Live 2x Arena Graph on Home Screen (Only runs when NO logo is covering the card)
         let arenaGraphPhase = 0;
         function startArenaLiveGraph() {
             const canvas = document.getElementById('arena-live-canvas');
@@ -2207,7 +2273,6 @@
 
             setInterval(() => {
                 if (appConfig.arenaLogos.length > 0) return;
-
                 arenaGraphPhase = (arenaGraphPhase + 0.05) % 1;
                 const liveMult = (2.00 + Math.sin(arenaGraphPhase * Math.PI * 2) * 0.45 + (arenaGraphPhase * 0.65)).toFixed(2);
                 multLabel.innerText = `${liveMult}x`;
@@ -2252,34 +2317,34 @@
             }, 90);
         }
 
-        // Continuous User-Isolated Deposit Timer
+        // Continuous Deposit Timer (Per-User Isolated)
         function startDepositTimer(resetTo30Min = false) {
             if (resetTo30Min) {
-                currentUser.depositTimerSec = THIRTY_MIN_SECONDS;
-                currentUser.leftMiniAppWhilePending = false;
-            } else if (currentUser.depositTimerSec <= 0) {
-                currentUser.depositTimerSec = THIRTY_MIN_SECONDS;
+                depositTimerSec = THIRTY_MIN_SECONDS;
+                leftMiniAppWhilePending = false;
+                safeSaveStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'false');
+            } else if (depositTimerSec <= 0) {
+                depositTimerSec = THIRTY_MIN_SECONDS;
             }
-            currentUser.depositTimerActive = true;
-            persistAllStateNow();
+            depositTimerActive = true;
+            safeSaveStorage(`tg_dep_timer_active_${ACTIVE_UID}`, 'true');
+            safeSaveStorage(`tg_dep_timer_sec_${ACTIVE_UID}`, String(depositTimerSec));
 
             if (depositTimerInterval) clearInterval(depositTimerInterval);
             updateDepositTimerUI();
 
             depositTimerInterval = setInterval(() => {
-                if (!currentUser.depositTimerActive) return;
-                currentUser.depositTimerSec--;
+                if (!depositTimerActive) return;
+                depositTimerSec--;
+                safeSaveStorage(`tg_dep_timer_sec_${ACTIVE_UID}`, String(depositTimerSec));
                 updateDepositTimerUI();
 
-                if (currentUser.depositTimerSec % 5 === 0) {
-                    persistAllStateNow();
-                }
-
-                if (currentUser.depositTimerSec <= 0) {
+                if (depositTimerSec <= 0) {
                     clearInterval(depositTimerInterval);
-                    currentUser.depositTimerActive = false;
-                    currentUser.leftMiniAppWhilePending = false;
-                    persistAllStateNow();
+                    depositTimerActive = false;
+                    leftMiniAppWhilePending = false;
+                    safeSaveStorage(`tg_dep_timer_active_${ACTIVE_UID}`, 'false');
+                    safeSaveStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'false');
                     resetDepositToStart();
                     openStatusModal(
                         'expired_deposit',
@@ -2293,16 +2358,17 @@
         }
 
         function stopDepositTimer() {
-            currentUser.depositTimerActive = false;
-            currentUser.depositTimerSec = 0;
-            currentUser.leftMiniAppWhilePending = false;
-            persistAllStateNow();
+            depositTimerActive = false;
+            leftMiniAppWhilePending = false;
+            safeSaveStorage(`tg_dep_timer_active_${ACTIVE_UID}`, 'false');
+            safeSaveStorage(`tg_dep_timer_sec_${ACTIVE_UID}`, '0');
+            safeSaveStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'false');
             if (depositTimerInterval) clearInterval(depositTimerInterval);
             document.getElementById('floating-pending-pill').style.display = 'none';
         }
 
         function updateDepositTimerUI() {
-            const formatted = formatMMSS(currentUser.depositTimerSec);
+            const formatted = formatMMSS(depositTimerSec);
             const timerEl = document.getElementById('dep-30min-timer');
             if (timerEl) timerEl.innerText = `⏱ Transaction Timer: ${formatted} remaining`;
 
@@ -2311,7 +2377,7 @@
             const onDepositPage = document.getElementById('page-deposit').classList.contains('active') &&
                                   document.getElementById('deposit-step-2').style.display === 'block';
 
-            if (currentUser.depositTimerActive && currentUser.depositTimerSec > 0 && (!onDepositPage || currentUser.leftMiniAppWhilePending)) {
+            if (depositTimerActive && depositTimerSec > 0 && (!onDepositPage || leftMiniAppWhilePending)) {
                 pill.style.display = 'flex';
                 pillTime.innerText = formatted;
             } else {
@@ -2341,8 +2407,8 @@
             return item.id;
         }
 
-        function updateProfileActivityStatus(targetUserId, activityId, newStatus) {
-            if (String(targetUserId) === ACTIVE_UID) {
+        function updateProfileActivityStatus(activityId, newStatus, targetUid = ACTIVE_UID) {
+            if (Number(targetUid) === Number(ACTIVE_UID)) {
                 const target = currentUser.profileActivities.find(a => a.id === activityId);
                 if (target) {
                     target.status = newStatus;
@@ -2350,11 +2416,11 @@
                     renderProfileActivities();
                 }
             } else {
-                const otherKey = `tg_user_isolated_v3_${targetUserId}`;
-                const otherUser = safeJsonParse(readSyncStorage(otherKey, null), null);
+                const otherKey = `tg_user_state_v3_${targetUid}`;
+                const otherUser = safeJsonParse(readSyncStorage(otherKey, 'null'), null);
                 if (otherUser && Array.isArray(otherUser.profileActivities)) {
-                    const target = otherUser.profileActivities.find(a => a.id === activityId);
-                    if (target) target.status = newStatus;
+                    const act = otherUser.profileActivities.find(a => a.id === activityId);
+                    if (act) act.status = newStatus;
                     safeSaveStorage(otherKey, JSON.stringify(otherUser));
                 }
             }
@@ -2377,7 +2443,7 @@
                 </div>
             `;
 
-            const dynamicHtml = (currentUser.profileActivities || []).map(act => {
+            const dynamicHtml = currentUser.profileActivities.map(act => {
                 let statusColor = '#f5c84c';
                 let statusLabel = act.status;
                 if (act.status === 'COMPLETED') {
@@ -2412,8 +2478,9 @@
             startArenaLiveGraph();
 
             await hydrateFromIndexedDBIfNeeded();
+            await persistAllStateNow();
 
-            if (currentUser.depositTimerActive && currentUser.depositTimerSec > 0) {
+            if (depositTimerActive && depositTimerSec > 0) {
                 startDepositTimer(false);
             }
 
@@ -2441,11 +2508,12 @@
 
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "hidden") {
-                if (currentUser.depositTimerActive && currentUser.depositTimerSec > 0) {
-                    currentUser.leftMiniAppWhilePending = true;
+                persistAllStateNow();
+                if (depositTimerActive && depositTimerSec > 0) {
+                    leftMiniAppWhilePending = true;
+                    safeSaveStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'true');
                     updateDepositTimerUI();
                 }
-                persistAllStateNow();
             } else if (document.visibilityState === "visible") {
                 hydrateFromIndexedDBIfNeeded();
                 updateDepositTimerUI();
@@ -2458,13 +2526,13 @@
 
         function switchPage(pageId, navEl) {
             const onDepositStep2 = document.getElementById('deposit-step-2').style.display === 'block';
-            if (onDepositStep2 && pageId !== 'deposit' && currentUser.depositTimerActive) {
+            if (onDepositStep2 && pageId !== 'deposit' && depositTimerActive) {
                 openStatusModal(
                     'exit_deposit',
                     '● PENDING',
                     'Deposit Transaction Pending',
                     'Your deposit is still pending. Tap Continue to go to Deposit or Cancel to cancel this deposit.',
-                    `⏱ Timer: ${formatMMSS(currentUser.depositTimerSec)}`,
+                    `⏱ Timer: ${formatMMSS(depositTimerSec)}`,
                     () => {
                         document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
                         document.getElementById('page-deposit').classList.add('active');
@@ -2482,11 +2550,11 @@
                 navEl.classList.add('active');
             }
             updateDepositTimerUI();
-            if (pageId === 'withdraw') {
-                document.getElementById('withdraw-result').style.display = 'none';
-                refreshBalanceUI();
-            }
             if (pageId === 'profile') renderProfileActivities();
+            if (pageId === 'withdraw') {
+                refreshBalanceUI();
+                document.getElementById('withdraw-result').style.display = 'none';
+            }
             if (pageId === 'admin') {
                 populateGameSelectDropdown();
                 renderAdminWithdrawRequests();
@@ -2535,8 +2603,8 @@
         }
 
         function openPendingModal() {
-            currentUser.leftMiniAppWhilePending = false;
-            persistAllStateNow();
+            leftMiniAppWhilePending = false;
+            safeSaveStorage(`tg_left_while_pending_${ACTIVE_UID}`, 'false');
             document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
             document.getElementById('page-deposit').classList.add('active');
             document.getElementById('deposit-step-1').style.display = 'none';
@@ -2734,7 +2802,58 @@
             resBox.innerHTML = msg;
         }
 
-        // ================= STANDALONE WITHDRAW LOGIC + PER-BANK DIGIT VALIDATION =================
+        // ================= DEDICATED WITHDRAW + STRICT PER-BANK DIGIT VALIDATION =================
+        const BANK_DIGIT_RULES = {
+            'Telebirr': {
+                min: 10, max: 10,
+                prefix: ['09', '07'],
+                hint: 'Telebirr requires 10 digits starting with 09 or 07 (e.g. 0912345678)',
+                placeholder: 'Enter 10-digit Telebirr number (09...)'
+            },
+            'M-Pesa': {
+                min: 10, max: 10,
+                prefix: ['07'],
+                hint: 'M-Pesa requires 10 digits starting with 07 (e.g. 0712345678)',
+                placeholder: 'Enter 10-digit M-Pesa number (07...)'
+            },
+            'CBE': {
+                min: 13, max: 13,
+                prefix: ['1000'],
+                hint: 'CBE requires 13 digits starting with 1000 (e.g. 1000123456789)',
+                placeholder: 'Enter 13-digit CBE account (1000...)'
+            },
+            'Awash': {
+                min: 14, max: 14,
+                prefix: null,
+                hint: 'Awash Bank requires 14 digits',
+                placeholder: 'Enter 14-digit Awash account number'
+            },
+            'Abyssinia': {
+                min: 8, max: 13,
+                prefix: null,
+                hint: 'Bank of Abyssinia requires 8 to 13 digits',
+                placeholder: 'Enter 8-13 digit Abyssinia account number'
+            },
+            'Dashen': {
+                min: 13, max: 13,
+                prefix: null,
+                hint: 'Dashen Bank requires 13 digits',
+                placeholder: 'Enter 13-digit Dashen account number'
+            },
+            'Tsedey': {
+                min: 13, max: 13,
+                prefix: null,
+                hint: 'Tsedey Bank requires 13 digits',
+                placeholder: 'Enter 13-digit Tsedey account number'
+            },
+            'Abay': {
+                min: 13, max: 13,
+                prefix: null,
+                hint: 'Abay Bank requires 13 digits',
+                placeholder: 'Enter 13-digit Abay account number'
+            }
+        };
+
         function setWithdrawPreset(val, el) {
             document.getElementById('wd-amount').value = val;
             document.querySelectorAll('#page-withdraw .preset-chip').forEach(c => c.classList.remove('active'));
@@ -2746,48 +2865,44 @@
             document.querySelectorAll('#withdraw-banks-grid .bank-option').forEach(b => b.classList.remove('selected'));
             el.classList.add('selected');
 
-            const rule = BANK_DIGIT_RULES[bank] || { digits: 13, label: `${bank} account number`, example: '1000123456789' };
+            const rule = BANK_DIGIT_RULES[bank] || { min: 10, max: 14, hint: `${bank} account number`, placeholder: `Enter ${bank} account number` };
             const accInput = document.getElementById('wd-account-num');
             const hintEl = document.getElementById('wd-digit-hint');
-            if (accInput) {
-                accInput.maxLength = rule.digits;
-                accInput.placeholder = `Enter ${rule.digits}-digit ${bank} number (e.g. ${rule.example})`;
-            }
-            if (hintEl) {
-                hintEl.innerText = `${rule.digits} digits required`;
-            }
+            accInput.value = '';
+            accInput.maxLength = rule.max;
+            accInput.placeholder = rule.placeholder;
+            hintEl.innerText = rule.hint;
+            document.getElementById('withdraw-result').style.display = 'none';
+        }
+
+        function sanitizeWithdrawDigits() {
+            const accInput = document.getElementById('wd-account-num');
+            accInput.value = accInput.value.replace(/\D/g, '');
         }
 
         async function submitWithdraw() {
-            const rawAcc = document.getElementById('wd-account-num').value.trim();
-            const digitsOnly = rawAcc.replace(/\s+/g, '');
+            const acc = document.getElementById('wd-account-num').value.replace(/\D/g, '').trim();
             const name = document.getElementById('wd-account-name').value.trim();
             const amt = parseFloat(document.getElementById('wd-amount').value);
             const res = document.getElementById('withdraw-result');
             res.style.display = 'block';
 
-            if (!digitsOnly || !name || !amt) {
+            if (!acc || !name || !amt) {
                 res.className = 'alert-msg alert-error';
                 res.innerText = "❌ Please enter account/wallet number, holder name, and amount.";
                 return;
             }
 
-            if (!/^\d+$/.test(digitsOnly)) {
-                res.className = 'alert-msg alert-error';
-                res.innerText = "❌ Account/wallet number must contain digits only (numbers).";
-                return;
-            }
-
             const rule = BANK_DIGIT_RULES[selectedWdBank];
             if (rule) {
-                if (digitsOnly.length !== rule.digits) {
+                if (acc.length < rule.min || acc.length > rule.max) {
                     res.className = 'alert-msg alert-error';
-                    res.innerText = `❌ ${selectedWdBank} requires exactly ${rule.digits} digits! (You entered ${digitsOnly.length} digits).`;
+                    res.innerText = `❌ Invalid ${selectedWdBank} number! ${rule.hint} (You entered ${acc.length} digits).`;
                     return;
                 }
-                if (rule.prefix && !rule.prefix.some(p => digitsOnly.startsWith(p))) {
+                if (rule.prefix && !rule.prefix.some(p => acc.startsWith(p))) {
                     res.className = 'alert-msg alert-error';
-                    res.innerText = `❌ Invalid ${selectedWdBank} number! Must start with ${rule.prefix.join(' or ')}.`;
+                    res.innerText = `❌ Invalid ${selectedWdBank} format! ${rule.hint}.`;
                     return;
                 }
             }
@@ -2808,7 +2923,7 @@
 
             const actId = addProfileActivity(
                 `Withdraw (${selectedWdBank})`,
-                `Acc: ${digitsOnly} • ${name}`,
+                `Acc: ${acc} • ${name}`,
                 `-ETB ${amt.toFixed(2)}`,
                 "PENDING"
             );
@@ -2816,10 +2931,10 @@
             const reqObj = {
                 id: 'WD' + Math.floor(100000 + Math.random() * 900000),
                 activityId: actId,
-                userId: ACTIVE_UID,
+                userId: currentUser.id,
                 userName: currentUser.name,
                 banks: selectedWdBank,
-                account: digitsOnly,
+                account: acc,
                 holder: name,
                 amount: amt,
                 status: 'PENDING',
@@ -2831,13 +2946,13 @@
             renderAdminWithdrawRequests();
 
             res.className = 'alert-msg alert-success';
-            res.innerText = `⏳ Pending: Withdrawal of ${amt} ETB (${selectedWdBank} • ${digitsOnly} • ${name}) sent to Admin.`;
+            res.innerText = `⏳ Pending: Withdrawal of ${amt} ETB (${selectedWdBank} • ${acc} • ${name}) sent to Admin.`;
 
             openStatusModal(
                 'pending_withdraw',
                 '● PENDING',
                 'Withdrawal Request Pending',
-                `Amount: ${amt} ETB | Method: ${selectedWdBank} | Account: ${digitsOnly} (${name})`,
+                `Amount: ${amt} ETB | Method: ${selectedWdBank} | Account: ${acc} (${name})`,
                 'Status: Pending Admin Approval',
                 null
             );
@@ -2891,15 +3006,15 @@
             req.status = actionType;
 
             if (actionType === 'APPROVED') {
-                updateProfileActivityStatus(req.userId, req.activityId, 'COMPLETED');
+                updateProfileActivityStatus(req.activityId, 'COMPLETED', req.userId);
             } else if (actionType === 'REJECTED') {
-                updateProfileActivityStatus(req.userId, req.activityId, 'REJECTED');
-                if (String(req.userId) === ACTIVE_UID) {
+                updateProfileActivityStatus(req.activityId, 'REJECTED', req.userId);
+                if (Number(req.userId) === Number(currentUser.id)) {
                     currentUser.balance += req.amount;
                     refreshBalanceUI();
                 } else {
-                    const otherKey = `tg_user_isolated_v3_${req.userId}`;
-                    const otherUser = safeJsonParse(readSyncStorage(otherKey, null), null);
+                    const otherKey = `tg_user_state_v3_${req.userId}`;
+                    const otherUser = safeJsonParse(readSyncStorage(otherKey, 'null'), null);
                     if (otherUser) {
                         otherUser.balance = (Number(otherUser.balance) || 0) + req.amount;
                         safeSaveStorage(otherKey, JSON.stringify(otherUser));
@@ -3101,7 +3216,7 @@
             }
         }
 
-        // ================= ADMIN PANEL CONTROLS =================
+        // ================= ADMIN PANEL CONTROLS (PERSISTED IMMEDIATELY) =================
         function openAdminTab(tabName, btnEl) {
             document.querySelectorAll('.admin-subpanel').forEach(p => p.classList.remove('active'));
             document.getElementById('admin-tab-' + tabName).classList.add('active');
@@ -3210,12 +3325,12 @@
             document.getElementById('admin-arena-logo-file').value = '';
             document.getElementById('arena-logo-preview-box').style.display = 'none';
             renderArenaFullCoverLogo();
-            notifyUser(`✅ Full-cover banner logo #${appConfig.arenaLogos.length} added!`);
+            notifyUser(`✅ Full-cover logo #${appConfig.arenaLogos.length} added & saved permanently!`);
         }
 
         async function deleteArenaGraphLogo() {
             if (appConfig.arenaLogos.length === 0) {
-                return notifyUser("No banner logo to delete.", false);
+                return notifyUser("No arena logo to delete.", false);
             }
             appConfig.arenaLogos.splice(appConfig.arenaLogoIndex, 1);
             if (appConfig.arenaLogoIndex >= appConfig.arenaLogos.length) {
@@ -3227,7 +3342,7 @@
             document.getElementById('admin-arena-logo-file').value = '';
             document.getElementById('arena-logo-preview-box').style.display = 'none';
             renderArenaFullCoverLogo();
-            notifyUser("✅ Active banner logo deleted!");
+            notifyUser("✅ Active banner logo deleted & saved!");
         }
 
         function previewEntryLogo(input) {
@@ -3261,7 +3376,7 @@
             document.getElementById('admin-entry-logo-file').value = '';
             document.getElementById('entry-logo-preview-box').style.display = 'none';
             syncAllLogosAndTheme();
-            notifyUser("✅ Pre-entry splash logo deleted!");
+            notifyUser("✅ Pre-entry splash logo deleted & saved!");
         }
 
         function previewHeaderLogo(input) {
@@ -3302,7 +3417,7 @@
             document.getElementById('admin-header-logo-file').value = '';
             document.getElementById('header-logo-preview-box').style.display = 'none';
             syncAllLogosAndTheme();
-            notifyUser("✅ Inside-app header logo deleted!");
+            notifyUser("✅ Inside-app header logo deleted & saved!");
         }
 
         async function saveShamoAdminSettings() {
@@ -3410,7 +3525,7 @@
             const amt = parseFloat(document.getElementById('stat-amount').value);
             if (!uid || !amt) return notifyUser("Enter User ID and Amount.", false);
 
-            if (uid === ACTIVE_UID) {
+            if (Number(uid) === Number(currentUser.id)) {
                 currentUser.balance = type === 'add' ? currentUser.balance + amt : Math.max(0, currentUser.balance - amt);
                 refreshBalanceUI();
                 addProfileActivity(
@@ -3420,28 +3535,26 @@
                     "COMPLETED"
                 );
             } else {
-                const otherKey = `tg_user_isolated_v3_${uid}`;
-                const existingOther = safeJsonParse(readSyncStorage(otherKey, null), {
+                const otherKey = `tg_user_state_v3_${uid}`;
+                const otherUser = safeJsonParse(readSyncStorage(otherKey, 'null'), {
+                    updatedAt: Date.now(),
                     id: Number(uid),
-                    name: `Player_${uid.slice(-4)}`,
+                    name: `Player_${String(uid).slice(-4)}`,
                     balance: 10.00,
                     firstDepositDone: false,
                     usedTxIds: [],
                     shamoLastClaimTs: 0,
                     profileActivities: []
                 });
-                existingOther.balance = type === 'add'
-                    ? (Number(existingOther.balance) || 0) + amt
-                    : Math.max(0, (Number(existingOther.balance) || 0) - amt);
-                existingOther.profileActivities = existingOther.profileActivities || [];
-                existingOther.profileActivities.unshift({
+                otherUser.balance = type === 'add' ? (Number(otherUser.balance) || 0) + amt : Math.max(0, (Number(otherUser.balance) || 0) - amt);
+                otherUser.profileActivities.unshift({
                     id: 'ACT' + Date.now(),
                     title: type === 'add' ? "Admin Balance Credit" : "Admin Balance Deduct",
                     subtitle: `Admin Action • ID ${uid}`,
                     amountStr: `${type === 'add' ? '+' : '-'}ETB ${amt.toFixed(2)}`,
                     status: "COMPLETED"
                 });
-                safeSaveStorage(otherKey, JSON.stringify(existingOther));
+                safeSaveStorage(otherKey, JSON.stringify(otherUser));
             }
             await persistAllStateNow();
             notifyUser(`✅ Done: ${type === 'add' ? 'Added' : 'Deducted'} ${amt} ETB for User ${uid}`);
@@ -3518,18 +3631,18 @@
         }
 
         function copyRefLink() {
-            const link = `https://t.me/TrueGamesBot?start=${ACTIVE_UID}`;
+            const link = `https://t.me/TrueGamesBot?start=${currentUser.id}`;
             navigator.clipboard?.writeText(link);
             notifyUser("✅ Invite link copied!");
         }
 
-        function shareInviteToTelegram() {
-            const link = `https://t.me/TrueGamesBot?start=${ACTIVE_UID}`;
+        function shareInviteLink() {
+            const link = `https://t.me/TrueGamesBot?start=${currentUser.id}`;
             const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Join True Games!')}`;
             try {
                 tg.openTelegramLink(shareUrl);
             } catch (e) {
-                window.open(shareUrl, '_blank');
+                copyRefLink();
             }
         }
     </script>
